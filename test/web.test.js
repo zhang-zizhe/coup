@@ -60,7 +60,9 @@ test('Pages: four encrypted browser sessions, both join methods, refresh, close 
   const {code}=start.state;
   const link=host.web.invite();
   assert.match(link,/coup\/\?room=\d{4}&line=1#key=/);
-  assert.ok((await host.web.api({type:'qr',url:link})).svg.includes('<path'));
+  const {svg}=await host.web.api({type:'qr',url:link});
+  assert.match(svg,/<path fill="#0a1221" d="M/);
+  assert.match(read('public/style.css'),/#qr path\s*\{[^}]*fill:\s*#0a1221/);
   const guests=[browser(link),browser(link),browser()];
   guests[2].web.setRoute(1);
   const result=await Promise.all(guests.map(({web},i)=>web.api({type:'join',code,name:'秘密访客'+i})));

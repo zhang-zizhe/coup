@@ -115,7 +115,8 @@ dialog::backdrop{background:#020d15bb;backdrop-filter:blur(6px)}
 .invite p{margin:8px 0 12px}
 .phoneHint{color:var(--gold);font-size:14px;margin:15px 0}
 #qr{width:174px;height:174px;margin:10px auto}
-#qr svg{width:100%;height:100%;stroke:none;border-radius:6px}
+#qr svg{display:block;width:100%;height:100%;stroke:none;border-radius:6px}
+#qr path{fill:#0a1221}
 .url{display:block;font-size:12px;user-select:all;overflow-wrap:anywhere;margin-top:10px}
 .invite select{padding:6px;margin:6px 0}
 .practice{height:100%;display:grid;place-content:center;gap:9px;justify-items:center}
@@ -2170,7 +2171,7 @@ function qr(url) {
   const size=q.getModuleCount()+8;
   let d='';
   q.modules.forEach((row,y)=>row.forEach((on,x)=>{if(on)d+='M'+(x+4)+' '+(y+4)+'h1v1h-1z'}));
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path d="'+d+'"/></svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+size+' '+size+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path fill="#0a1221" d="'+d+'"/></svg>';
 }
 function dispatch(a,port,ips) {
   check(a && typeof a==='object','请求无效');
@@ -2755,7 +2756,7 @@ function webOptions(){
 }
 function downloads(){
   openModal('下载本地版',`<p>有网时，大家用 Safari 打开当前网页即可联机。没有互联网时，选一种本地玩法。</p>
-    <a href="downloads/coup.zip?v=1.1.0" download class="download">${icon('download')} iPhone 局域网版</a>
+    <a href="downloads/coup.zip?v=1.1.1" download class="download">${icon('download')} iPhone 局域网版</a>
     <p class="small">仅房主需要安装 <a href="https://apps.apple.com/cn/app/a-shell-mini/id1543537943" target="_blank" rel="noopener noreferrer">a-Shell mini</a>。在「文件」中解压，移动 coup.py 到「我的 iPhone → a-Shell mini」。打开应用，粘贴运行下面这行命令。</p>
     <code class="launch">python3 ~/Documents/coup.py</code>
     <p class="small">允许访问本地网络，保持开房页面在前台，其他人连同一 Wi-Fi 后扫码加入。若开房手机同时开个人热点，让朋友先连上热点，再在房间点「本机开热点」。</p>

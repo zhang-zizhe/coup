@@ -32,9 +32,9 @@ before=source.split('<link rel="stylesheet"')[0]
 before+='<meta name="apple-mobile-web-app-capable" content="yes">\n'
 before+='<meta name="description" content="政变 COUP · 2–10 人手机诈唬桌游。四位房间号、扫码入座，支持审判官、阵营模式、双人选牌与离线试玩。">\n'
 after='</head>'+source.split('</head>')[1]
-tags='<link rel="stylesheet" href="public/style.css">\n<link rel="icon" href="public/crest.svg">\n'
+tags='<link rel="stylesheet" href="public/style.css?v=1.1.1">\n<link rel="icon" href="public/crest.svg">\n'
 for path in ['public/data.js','web/mqtt.min.js','web/crypto.js','web/engine.js','web/online.js','public/app.js','web/install.js']:
-    tags+='<script defer src="'+path+'?v=1.1.0"></script>\n'
+    tags+='<script defer src="'+path+'?v=1.1.1"></script>\n'
 write(root/'index.html',before+tags+after)
 
 css=read(public/'style.css')

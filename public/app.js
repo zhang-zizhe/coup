@@ -134,7 +134,7 @@ function webOptions(){
 }
 function downloads(){
   openModal('下载本地版',`<p>有网时，大家用 Safari 打开当前网页即可联机。没有互联网时，选一种本地玩法。</p>
-    <a href="downloads/coup.zip?v=1.1.0" download class="download">${icon('download')} iPhone 局域网版</a>
+    <a href="downloads/coup.zip?v=1.1.1" download class="download">${icon('download')} iPhone 局域网版</a>
     <p class="small">仅房主需要安装 <a href="https://apps.apple.com/cn/app/a-shell-mini/id1543537943" target="_blank" rel="noopener noreferrer">a-Shell mini</a>。在「文件」中解压，移动 coup.py 到「我的 iPhone → a-Shell mini」。打开应用，粘贴运行下面这行命令。</p>
     <code class="launch">python3 ~/Documents/coup.py</code>
     <p class="small">允许访问本地网络，保持开房页面在前台，其他人连同一 Wi-Fi 后扫码加入。若开房手机同时开个人热点，让朋友先连上热点，再在房间点「本机开热点」。</p>
