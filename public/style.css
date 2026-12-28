@@ -32,47 +32,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 input,select,.inputbox{width:100%;min-width:0;padding:12px 14px;background:#041019ca;border:1px solid #b7c4c450;border-radius:7px}
 #bar,.split,.logo,.tools,.guide,.connection,.subtitle,.meta,.meta span,.inputbox,.inputbox label,.webActions,.modalhead,.roleRef,.seat,.influence,.coins,.answers,.hand,.held,.row,.detail,.duel{display:flex;align-items:center}
 #bar,.split,.modalhead{justify-content:space-between;gap:8px}
-#bar{min-height:82px;padding:18px 4%;background:linear-gradient(#020c1475,transparent)}
-.logo{gap:10px}
-.logo b{letter-spacing:.18em;font:700 23px/1 Georgia,serif;letter-spacing:.15em}
-.logo span{font:16px ui-monospace,monospace;letter-spacing:.08em;padding:0 12px;border-left:1px solid #cdb18f99;color:var(--gold)}
-.tools{gap:10px}
-.guide,.circle{background:#041521b8;border:1px solid #d8c29b66;backdrop-filter:blur(8px);color:var(--pale);min-height:41px;font-size:15px}
-.circle{padding:0;width:41px;border-radius:50%}
-.guide{border-radius:22px}
-.connection{gap:9px;margin-right:12px}
-.dot{display:inline-block;height:7px;width:7px;background:#7adeb2;border-radius:50%;box-shadow:0 0 9px #32d5a885}
-.dot.off{background:#ffab77}
-.entrance{width:min(1170px,88vw);margin:0 auto;min-height:calc(100svh - 92px);padding:35px 0 8vh;display:grid;grid-template-columns:42% 58%;grid-template-rows:auto auto auto;align-content:center;justify-items:center}
-.brand,.login,.lineStatus{grid-column:1;text-align:center;width:min(378px,95%)}
-.brand{color:var(--gold);filter:drop-shadow(0 4px 15px #0008)}
-h1{font-size:clamp(90px,8.2vw,126px);color:var(--pale);line-height:1.15;letter-spacing:.12em;text-indent:.12em;background:linear-gradient(#fff5ce 12%,#f9ca83 70%,#c78741);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.subtitle{font:600 21px Georgia,serif;letter-spacing:.54em;margin:15px auto 0;max-width:80%;justify-content:center;gap:18px;text-indent:.54em}
-.subtitle i{height:1px;background:linear-gradient(90deg,transparent,currentColor);flex:1;position:relative}
-.subtitle i:after{content:'';position:absolute;right:0;top:-2px;width:5px;height:5px;background:currentColor;transform:rotate(45deg)}
-.subtitle i:last-child{transform:rotate(180deg)}
-.meta{justify-content:center;gap:18px;margin:22px 0 29px;font-size:14px;color:#e3e4dc;text-shadow:0 2px 5px black}
-.meta span{gap:6px}
-.meta svg{color:var(--gold)}
-.meta i{width:3px;height:3px;background:var(--gold);transform:rotate(45deg)}
-.inputbox{padding:0 8px 0 15px;gap:12px;height:54px;border-color:#7f96977a;background:#04131ee8}
-.inputbox input{background:none;padding:0;min-width:0;outline:none;border:none;font-size:17px;flex:1;text-align:left}
-.inputbox:focus-within{border-color:var(--gold)}
-.inputbox label{gap:8px;border-right:1px solid #dddad34d;padding-right:14px;font-size:14px;color:var(--dim)}
-.inputbox .plain{font-size:18px}
-.hero{width:100%;min-height:57px;font-size:21px;letter-spacing:.08em;gap:12px;margin-top:14px}
-.hero.gold{background:linear-gradient(155deg,#ffda90 5%,#eba658 90%);border-color:#ffdd9e;box-shadow:0 5px 18px #0004,inset 0 0 0 3px #c08746}
-.hero.navy{background:#112936eb}
-.webActions{justify-content:space-evenly;margin:12px 0}
-.webActions:before{content:'';width:1px;height:16px;background:#e6d9b550;order:1}
-.webActions button{font-size:15px;color:var(--pale)}
-.webActions button:last-child{order:2}
-.lineStatus .plain,.lineStatus span{font-size:13px;color:var(--dim);text-shadow:0 1px 4px black;gap:10px}
-.lineStatus{margin-top:6px}
 /* The five original portraits share one texture. Keep the full silhouette when fanning cards. */
 .portrait{display:block;background-image:url(art/deck.webp);background-size:500% auto;background-position:var(--x) 21%;background-repeat:no-repeat;flex:none}
-.fan{position:relative;grid-column:2;grid-row:1/4;justify-self:center;align-self:center;width:100%;height:0;transform:translate(-1%,3vh);pointer-events:none}
-.fanCard{width:29%;position:absolute;left:35.5%;bottom:0;aspect-ratio:.54;transform-origin:50% 155%;transform:translateY(47%) rotate(calc(var(--n)*12deg));z-index:var(--z);filter:drop-shadow(0 10px 16px #0009)}
 .card{position:relative;width:100%;height:100%;border-radius:5% / 3%;overflow:hidden;background:#07141c;border:2px solid #f2ca88;box-shadow:0 2px 4px #0006}
 .card .portrait{position:absolute;inset:0;background-position:var(--x) 7%}
 .card:after{content:'';position:absolute;inset:4px;pointer-events:none;border:1px solid #fff2cd6b;border-radius:inherit}
@@ -226,31 +187,8 @@ dialog::backdrop{background:#020d15bb;backdrop-filter:blur(6px)}
   .choice h4{margin-top:10px}
 }
 @media(max-width:760px){
-  #bar{min-height:60px;padding:11px 4%}
-  .logo{gap:6px}
-  .logo b{font-size:18px}
-  .logo svg{width:26px}
-  .logo span{font-size:14px;padding:0 7px}
-  .tools{gap:7px}
-  .guide,.circle{min-height:35px;font-size:13px;padding:0 11px;gap:5px}
-  .circle{width:35px;padding:0}
   #land{background-position:76% center}
   .home #land{background-size:cover,auto max(80svh,620px);background-position:center,78% top;background-image:linear-gradient(transparent,#04141e4d 24%,#06131bbf 56%,#06141d 79%),url(art/city.webp)}
-  .entrance{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 0 25px;width:92%;min-height:calc(100svh - 65px)}
-  .brand,.login{width:min(360px,100%)}
-  h1{font-size:clamp(65px,9svh,86px)}
-  .subtitle{font-size:14px;margin:9px auto 0;max-width:60%}
-  .fan{width:min(86%,326px,37svh);height:auto;aspect-ratio:1.49;margin:7px 0 0;transform:none}
-  .fanCard{bottom:51%}
-  .fanCard .card{border-width:1px}
-  .fanCard .cardName b{font-size:14px}
-  .fanCard .cardName small{font-size:7px}
-  .meta{font-size:13px;margin:12px 0 15px;gap:12px}
-  .hero{min-height:49px;font-size:19px;margin-top:11px}
-  .inputbox{height:49px}
-  .webActions{margin:8px 0 0}
-  .lineStatus{margin:0}
-  .lineStatus button{min-height:36px}
   .phoneHint{margin:10px 0}
   h2{font-size:20px}
   h3{font-size:17px}
@@ -281,7 +219,6 @@ dialog::backdrop{background:#020d15bb;backdrop-filter:blur(6px)}
   .board .choice{scroll-margin:10px}
   .board .ledger .row{font-size:13px}
   .choice p{font-size:14px}
-  .home .tools .circle:last-child:not([data-do=sound]){display:none}
 }
 @media(max-height:720px){
   dialog:has(.ipPad){max-height:96svh}
@@ -290,18 +227,7 @@ dialog::backdrop{background:#020d15bb;backdrop-filter:blur(6px)}
   .ipPad{gap:5px}
   .ipPad+.block{margin-top:10px}
 }
-@media(max-width:760px) and (max-height:725px){
-  .entrance{padding-top:0}
-  .fan{width:230px;margin-top:4px}
-  h1{font-size:56px}
-  .meta{margin:8px 0 12px}
-  .webActions{margin-top:4px}
-  .hero{margin-top:9px;min-height:45px}
-}
 @media(max-width:370px){
-  .tools{gap:4px}
-  .guide{padding:0 7px}
-  .logo b{font-size:16px}
   .seating .outline,.duel button{padding:7px 9px}
   .answers button{font-size:14px;padding:8px}
   .move svg{width:18px}
@@ -387,4 +313,18 @@ dialog::backdrop{background:#020d15bb;backdrop-filter:blur(6px)}
   .round b{font-size:14px}
   .private h3{font-size:15px}
   .private .side{font-size:11px}
+}
+
+:lang(en) .cardName b{font-size:clamp(12px,3.5vw,18px);letter-spacing:0}
+:lang(en) .cardName small{letter-spacing:0;font-size:10px}
+:lang(en) .move b,:lang(en) .held b{font-size:14px}
+:lang(en) .move small,:lang(en) .held small{font-size:11px}
+:lang(en) .move>div,:lang(en) .held div{min-width:0}
+:lang(en) .move strong{font-size:16px}
+@media(max-width:600px){
+ :lang(en) .moves{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :lang(en) .moves .move:last-child:nth-child(odd){grid-column:1/-1}
+ :lang(en) .round{flex-wrap:wrap}
+ :lang(en) .private .held{padding:6px}
+ :lang(en) .expansionTitle{flex-wrap:wrap}
 }

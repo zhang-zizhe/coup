@@ -1,4 +1,8 @@
 'use strict';
+// Preserve player-supplied names and chat. Translate only system events and bot labels.
+const dictionary=require('./public/en');
+const term=key=>Object.hasOwn(dictionary,key)?dictionary[key]:key;
+const displayEn=p=>(p.bot||p.ghost)?term(p.name):p.name;
 const {randomInt}=require('node:crypto');
 const {ROLES,SIDES,MAX_PLAYERS,copiesFor,rolesFor,movesFor}=require('./public/data');
 function check(ok,msg='操作已过期，请按当前提示重新选择'){if(!ok)throw Error(msg)}
@@ -24,8 +28,8 @@ function opponents(g,p){
 }
 const handSlots=p=>p.hand.flatMap((r,i)=>r===null?[]:[i]);
 const has=(p,r)=>p.hand.includes(r);
-function log(g,text){
-  g.log.unshift({turn:g.round,text});
+function log(g,text,en){
+  g.log.unshift({turn:g.round,text,en});
   if(g.log.length>100)g.log.pop();
 }
 function stage(g,phase,waiting){
@@ -52,12 +56,12 @@ function start(g){
   for(const p of g.players)p.coins=n===2&&p.id===g.current?1:2;
   if(g.variants.draft){
     g.deck=shuffle([...g.roles]);
-    log(g,'双人选牌 · 各自秘密保留一个角色');
+    log(g,'双人选牌 · 各自秘密保留一个角色', "Duel draft · Make a secret pick");
     stage(g,'draft',g.players);
   }else{
     g.deck=shuffle(Array(copiesFor(n)).fill(g.roles).flat());
     for(const p of g.players)p.hand=g.deck.splice(-2);
-    log(g,"发牌完成，"+player(g,g.current).name+" 先手");
+    log(g,"发牌完成，"+player(g,g.current).name+" 先手", "Cards dealt. "+displayEn(player(g,g.current))+" goes first.");
     begin(g);
   }
 }
@@ -68,7 +72,7 @@ function begin(g){
 function assignSides(g,side){
   const first=g.players.findIndex(p=>p.id===g.current),n=g.players.length;
   for(let i=0;i<n;i++)g.players[(first+i)%n].side=(side+i)%2;
-  log(g,g.players[first].name+' 选择'+SIDES[side]+'，其余按座次交替分派');
+  log(g,g.players[first].name+' 选择'+SIDES[side]+'，其余按座次交替分派', displayEn(g.players[first])+" chose "+term(SIDES[side])+". Factions alternate by seat.");
   turn(g);
 }
 function turn(g){
@@ -82,7 +86,7 @@ function finish(g){
   if(remain.length===1){
     const winner=remain[0];
     g.winner=g.lastWinner=winner.id;
-    log(g,winner.name+' 成为唯一幸存者');
+    log(g,winner.name+' 成为唯一幸存者', displayEn(winner)+" is the last survivor.");
     stage(g,'over',[]);
     return;
   }
@@ -100,15 +104,16 @@ function declare(g,p,a){
     const subject=target||p;
     g.reserve+=move.cost;
     subject.side=1-subject.side;
-    log(g,p.name+' 向公款池支付 '+move.cost+' 金，'+subject.name+' 转为'+SIDES[subject.side]);
+    log(g,p.name+' 向公款池支付 '+move.cost+' 金，'+subject.name+' 转为'+SIDES[subject.side], displayEn(p)+" paid "+move.cost+" coins. "+displayEn(subject)+" switched to "+term(SIDES[subject.side]));
     return finish(g);
   }
   if(move.negative){
-    log(g,p.name+' 声明没有公爵，尝试侵吞公款 '+g.reserve+' 金');
+    log(g,p.name+' 声明没有公爵，尝试侵吞公款 '+g.reserve+' 金', displayEn(p)+" claimed no Duke to embezzle "+g.reserve+" coins");
     return stage(g,'challenge',others(g,p));
   }
   log(g,p.name+(move.role!=null?' 声称是'+ROLES[move.role].name:'')+
-    (target?'，对 '+target.name+' 发动':'，选择')+move.name+(move.cost?'（支付 '+move.cost+' 金）':''));
+    (target?'，对 '+target.name+' 发动':'，选择')+move.name+(move.cost?'（支付 '+move.cost+' 金）':''), displayEn(p)+(move.role!=null?" claimed "+term(ROLES[move.role].name):'')+
+    (target?" against "+displayEn(target)+" used ":" chose ")+term(move.name)+(move.cost?" (paid "+move.cost+" coins)":''));
   if(move.role!=null)stage(g,'challenge',others(g,p));
   else defend(g);
 }
@@ -122,13 +127,13 @@ function defend(g){
   stage(g,'block',eligible);
 }
 function blocked(g){
-  log(g,player(g,g.pending.blocker).name+' 阻止了'+g.moves[g.pending.key].name);
+  log(g,player(g,g.pending.blocker).name+' 阻止了'+g.moves[g.pending.key].name, displayEn(player(g,g.pending.blocker))+" blocked "+term(g.moves[g.pending.key].name));
   finish(g);
 }
 function steal(g,p,t){
   const amount=Math.min(t.coins,2);
   t.coins-=amount;p.coins+=amount;
-  log(g,p.name+' 从 '+t.name+' 处拿走 '+amount+' 金');
+  log(g,p.name+' 从 '+t.name+' 处拿走 '+amount+' 金', displayEn(p)+' took '+amount+' coins from '+displayEn(t));
 }
 function resolve(g){
   g.dispute=null;
@@ -137,7 +142,7 @@ function resolve(g){
   if(key==='examine')return stage(g,'offer',[t]);
   if(key==='embezzle'){
     p.coins+=g.reserve;
-    log(g,p.name+' 拿走公款池中的 '+g.reserve+' 金');
+    log(g,p.name+' 拿走公款池中的 '+g.reserve+' 金', displayEn(p)+" took the reserve of "+g.reserve+" coins");
     g.reserve=0;
     return finish(g);
   }
@@ -151,7 +156,7 @@ function resolve(g){
   else{
     const n=Math.min(treasury(g),{income:1,aid:2,tax:3}[key]);
     p.coins+=n;
-    log(g,p.name+' 获得 '+n+' 金');
+    log(g,p.name+' 获得 '+n+' 金', displayEn(p)+" gained "+n+" coins");
   }
   finish(g);
 }
@@ -159,7 +164,7 @@ function dispute(g,p){
   const {blocker,blockRole,key}=g.pending;
   const claim=player(g,blocker||g.current);
   g.dispute={claim:claim.id,role:blockRole??g.moves[key].role,challenger:p.id};
-  log(g,p.name+' 质疑 '+claim.name+(key==='embezzle'?'，认为其持有公爵':' 的'+ROLES[g.dispute.role].name+'身份'));
+  log(g,p.name+' 质疑 '+claim.name+(key==='embezzle'?'，认为其持有公爵':' 的'+ROLES[g.dispute.role].name+'身份'), displayEn(p)+" challenged "+displayEn(claim)+(key==='embezzle'?" for holding a Duke":"’s "+term(ROLES[g.dispute.role].name)+" role"));
   stage(g,'proof',[claim]);
 }
 function proof(g,p,show){
@@ -168,12 +173,12 @@ function proof(g,p,show){
   if(key==='embezzle'){
     // Keep the reserve untouched until the negative claim is settled.
     if(!show){
-      log(g,p.name+' 放弃证明，公款仍归公款池');
+      log(g,p.name+' 放弃证明，公款仍归公款池', displayEn(p)+" conceded. The reserve stays intact.");
       return lose(g,p,'end','侵吞公款被质疑成功');
     }
     check(!has(p,0));
     const slots=handSlots(p);
-    log(g,p.name+' 出示'+slots.map(i=>ROLES[p.hand[i]].name).join('、')+'，证明没有公爵，全部洗回并补牌');
+    log(g,p.name+' 出示'+slots.map(i=>ROLES[p.hand[i]].name).join('、')+'，证明没有公爵，全部洗回并补牌', displayEn(p)+" showed "+slots.map(i=>term(ROLES[p.hand[i]].name)).join(", ")+" to prove no Duke and drew replacements.");
     g.deck.push(...slots.map(i=>p.hand[i]));
     shuffle(g.deck);
     for(const i of slots)p.hand[i]=g.deck.pop();
@@ -184,13 +189,13 @@ function proof(g,p,show){
     check(i>=0);
     g.deck.push(role);
     p.hand[i]=shuffle(g.deck).pop();
-    log(g,p.name+' 亮出'+ROLES[role].name+'，洗回宫廷并补牌');
+    log(g,p.name+' 亮出'+ROLES[role].name+'，洗回宫廷并补牌', displayEn(p)+" showed "+term(ROLES[role].name)+" and drew a replacement.");
     return lose(g,q,blocker?'blocked':'defend','质疑失败');
   }
-  log(g,p.name+' 未能证明身份');
+  log(g,p.name+' 未能证明身份', displayEn(p)+" could not prove the claim.");
   if(!blocker&&g.moves[key].cost){
     p.coins+=g.moves[key].cost;
-    log(g,'行动取消，退还 '+g.moves[key].cost+' 金');
+    log(g,'行动取消，退还 '+g.moves[key].cost+' 金', "Action cancelled. Refunded "+g.moves[key].cost+" coins");
   }
   lose(g,p,blocker?'resolve':'end','身份被质疑成功');
 }
@@ -201,7 +206,7 @@ function lose(g,p,next,reason){
 function reveal(g,p,slot){
   const role=p.hand[slot],{next}=g.loss;
   p.shown.push(role);p.hand[slot]=null;
-  log(g,p.name+' 失去影响力，翻开'+ROLES[role].name);
+  log(g,p.name+' 失去影响力，翻开'+ROLES[role].name, displayEn(p)+" lost influence and revealed "+term(ROLES[role].name));
   g.loss=null;g.dispute=null;
   if(!alive(p)){
     // Rulebook p. 6: a failed defence against theft still pays the Captain
@@ -210,7 +215,7 @@ function reveal(g,p,slot){
       steal(g,player(g,g.current),p);
     }
     p.coins=0;
-    log(g,p.name+' 被放逐，余款归还国库');
+    log(g,p.name+' 被放逐，余款归还国库', displayEn(p)+" was exiled. Remaining coins returned.");
     if(survivors(g).length===1){
       if(next==='resolve'&&g.pending.key==='embezzle')return resolve(g);
       return finish(g);
@@ -227,7 +232,7 @@ function exchange(g,p,keep){
   slots.forEach((i,j)=>p.hand[i]=cards[keep[j]]);
   g.deck.push(...cards.filter((_,i)=>!keep.includes(i)));
   shuffle(g.deck);g.extra=[];
-  log(g,p.name+' 换牌完成，归还 '+g.moves.swap.draw+' 张牌');
+  log(g,p.name+' 换牌完成，归还 '+g.moves.swap.draw+' 张牌', displayEn(p)+" exchanged and returned "+g.moves.swap.draw+" cards");
   finish(g);
 }
 function examine(g,replace){
@@ -239,7 +244,7 @@ function examine(g,replace){
     g.deck.push(old);
     shuffle(g.deck);
   }
-  log(g,'审查结束，'+t.name+(replace?' 从宫廷换了 1 张暗牌':' 保留原牌'));
+  log(g,'审查结束，'+t.name+(replace?' 从宫廷换了 1 张暗牌':' 保留原牌'), "Examination complete. "+displayEn(t)+(replace?" drew one replacement":" kept the original card"));
   g.examinedSlot=null;
   finish(g);
 }
@@ -292,7 +297,7 @@ function act(g,p,a){
           g.discard.push(...g.roles.filter(r=>r!==q.pick));
           delete q.pick;
         }
-        log(g,'选牌完成，每人再获得 1 张随机牌');
+        log(g,'选牌完成，每人再获得 1 张随机牌', "Draft complete. Each player draws a random card.");
         begin(g);
       }
       break;
@@ -308,7 +313,7 @@ function act(g,p,a){
     case 'challenge':dispute(g,p);break;
     case 'block':
       g.pending.blocker=p.id;g.pending.blockRole=option.role;
-      log(g,p.name+' 声称是'+ROLES[option.role].name+'，尝试阻止'+g.moves[g.pending.key].name);
+      log(g,p.name+' 声称是'+ROLES[option.role].name+'，尝试阻止'+g.moves[g.pending.key].name, displayEn(p)+" claimed "+term(ROLES[option.role].name)+" and tried to block "+term(g.moves[g.pending.key].name));
       stage(g,'challengeBlock',others(g,p));break;
     case 'show':case 'concede':proof(g,p,option.type==='show');break;
     case 'lose':reveal(g,p,option.slot);break;

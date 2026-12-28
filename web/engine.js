@@ -54,7 +54,6 @@ QR8bitByte.prototype = {
 };
 
 module.exports = QR8bitByte;
-
 };
 modules["./QRBitBuffer"] = function(require,module){
 function QRBitBuffer() {
@@ -95,7 +94,6 @@ QRBitBuffer.prototype = {
 };
 
 module.exports = QRBitBuffer;
-
 };
 modules["./QRErrorCorrectLevel"] = function(require,module){
 module.exports = {
@@ -104,7 +102,6 @@ module.exports = {
 	Q : 3,
 	H : 2
 };
-
 };
 modules["./QRMaskPattern"] = function(require,module){
 module.exports = {
@@ -117,7 +114,6 @@ module.exports = {
 	PATTERN110 : 6,
 	PATTERN111 : 7
 };
-
 };
 modules["./QRMath"] = function(require,module){
 var QRMath = {
@@ -164,7 +160,6 @@ for (var i = 0; i < 255; i++) {
 }
 
 module.exports = QRMath;
-
 };
 modules["./QRMode"] = function(require,module){
 module.exports = {
@@ -173,7 +168,6 @@ module.exports = {
     MODE_8BIT_BYTE :    1 << 2,
     MODE_KANJI :        1 << 3
 };
-
 };
 modules["./QRPolynomial"] = function(require,module){
 var QRMath = require('./QRMath');
@@ -242,7 +236,6 @@ QRPolynomial.prototype = {
 };
 
 module.exports = QRPolynomial;
-
 };
 modules["./QRRSBlock"] = function(require,module){
 var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
@@ -543,7 +536,6 @@ QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
 };
 
 module.exports = QRRSBlock;
-
 };
 modules["./QRUtil"] = function(require,module){
 var QRMode = require('./QRMode');
@@ -818,7 +810,6 @@ var QRUtil = {
 };
 
 module.exports = QRUtil;
-
 };
 modules["./vendor/QRCode"] = function(require,module){
 //---------------------------------------------------------------------
@@ -1283,7 +1274,6 @@ QRCode.createBytes = function(buffer, rsBlocks) {
 };
 
 module.exports = QRCode;
-
 };
 modules["./public/data"] = function(require,module){
 'use strict';
@@ -1320,10 +1310,376 @@ const FACTIONS={
 };
 const movesFor=v=>({...BASIC,...(v.inquisitor&&INQUISITOR),...(v.factions&&FACTIONS)});
 if(typeof module!=='undefined')module.exports={ROLES,SIDES,MAX_PLAYERS,copiesFor,rolesFor,movesFor};
-
+};
+modules["./public/en"] = function(require,module){
+'use strict';
+const english={
+  "正在准备…": "Preparing…",
+  "正在连接": "Connecting to",
+  "无法连接，请确认开房手机保持游戏界面，所有人连接同一 Wi-Fi。": "Cannot connect. Keep the host iPhone on the game screen and use the same Wi-Fi.",
+  "无法连接牌桌，请检查网络后重试": "Unable to reach the table. Check your connection and retry.",
+  "进入房间": "Enter room",
+  "创建房间": "Create room",
+  "本机试玩": "Practice",
+  "关闭": "Close",
+  "加入房间": "Join room",
+  "当前线路为": "Server ",
+  "，请和房主保持一致。": ". Use the same server as the host.",
+  "请使用房主分享的局域网地址，并连接同一网络。": "Use the local address from your host and join the same network.",
+  "玩家昵称": "Nickname",
+  "输入昵称": "Enter a name",
+  "房间号": "Room code",
+  "已加入电脑玩家。": "Bots have joined.",
+  "可调整人数后开局。": "Adjust the seats before starting.",
+  "复制邀请链接": "Copy invite link",
+  "保持网页在前台，开局前核对昵称。": "Keep this tab open. Check names before starting.",
+  "房主暂离时请等对方回到页面。": "If the host steps away, wait for them to return.",
+  "当前浏览器无法保存进度，请勿刷新。": "This browser cannot save progress. Do not reload.",
+  "房 间 号": "Room code",
+  "扫码加入牌桌": "Scan to join",
+  "线路": "Server",
+  "本机开热点": "My hotspot",
+  "手动填 IP": "Enter IP",
+  "请朋友在「无线局域网 → 热点旁的 ⓘ」核对「路由器」。若与上方地址不同，点「手动填 IP」修改。": "On a guest phone, open Wi-Fi → ⓘ next to the hotspot → Router. If it differs from the address above, tap Enter IP.",
+  "这台手机也在开个人热点？请朋友先连上热点，再点「本机开热点」。": "Hosting a Personal Hotspot? Connect the other phones first, then tap My hotspot.",
+  "请保持此页面打开，勿刷新或锁屏。": "Keep this screen open and unlocked. Do not reload.",
+  "清空": "Clear",
+  "删除": "Delete",
+  "更新二维码": "Update QR code",
+  "重新自动识别": "Detect again",
+  "本机开热点时，填朋友手机上该热点的「路由器」地址。连接 Wi-Fi 时，填开房手机的「IP 地址」。": "For your own hotspot, enter the Router shown on a guest phone. On Wi-Fi, enter the host phone’s IP address.",
+  "邀请 IP 地址": "Invite IP address",
+  "点下方数字填写": "Use the keypad below",
+  "游戏规则": "Rules",
+  "本桌使用": " This room uses the ",
+  "审判官": "Inquisitor",
+  "大使": "Ambassador",
+  "，": ", ",
+  "启用": "with ",
+  "未启用": "without ",
+  "阵营模式。": "factions.",
+  "每人有 2 张暗牌，每张代表 1 点影响力。失去影响力时，自己选 1 张翻开，永久失效。两张都翻开就出局，金币归还国库。": "Each player has two face-down cards. Each is one influence. When you lose influence, choose a card to reveal permanently. Lose both and you are out. Return your coins to the treasury. ",
+  "最后留在场上的人获胜。": "The last player standing wins.",
+  "轮到你时，选一个行动": "Take one action on your turn",
+  "收入拿 1 金，外援拿 2 金。花 7 金发动政变，指定一人失去 1 点影响力。政变无法阻挡，回合开始时有 10 金或更多必须政变。": "Take 1 coin as Income or 2 as Foreign Aid. Spend 7 coins on a Coup to force a player to lose one influence. Nobody can stop a Coup. If you start with at least 10 coins, you must launch one.",
+  "也可以声称拥有任意角色": "Claim a role",
+  "手里没有也能诈唬。没人质疑就无需亮牌。": "You can bluff. You only need to show proof if challenged.",
+  "窃取时对方只有 1 金就拿 1 金。换牌时从手中暗牌和新牌中任选，保留原有数量的暗牌，其余洗回宫廷。": "Steal up to 2 coins, even if the target has only 1. To exchange, choose from your hidden cards and the new draws. Keep the same number as before and shuffle the rest back into the Court deck.",
+  "先质疑，再阻止": "Challenge first, then block",
+  "任何其他在场玩家都可质疑角色声明。被质疑者可以亮出对应暗牌，洗回宫廷后随机补 1 张。质疑者失去 1 点影响力。不能或不愿证明时，声明者失去 1 点，行动取消并退费。": "Any other active player may challenge a role claim. Show a matching card, shuffle it back and draw a replacement to make the challenger lose one influence. If you cannot or will not prove the claim, you lose one influence and the action is cancelled and refunded.",
+  "公爵能阻止外援。只有目标能阻止刺杀或窃取。反制也能诈唬和被质疑，反制失败则执行原行动。成功阻止刺杀不退 3 金。质疑刺客失败或假冒伯爵夫人被识破，可能一次失去两张牌。": "A Duke can block Foreign Aid. Only the target may block Assassination or Steal. A block can be a bluff and can be challenged. If the block fails, resolve the action. Blocking an Assassination does not refund its cost. Challenging an Assassin incorrectly or bluffing a Contessa can cost both influences.",
+  "可选扩展 · 审判官": "Optional · Inquisitor",
+  "用审判官替换所有大使。可抽 1 张再还 1 张，或审查一名对手。对方选一张暗牌仅向你展示，你可以让对方保留，或要求先抽新牌再还旧牌。两种行动都可被质疑。审判官也能阻止窃取。": "The Inquisitor replaces the Ambassador. Draw one card and return one, or examine an opponent. They show you one hidden card of their choice. Let them keep it or make them draw a new card before returning the old one. Both actions can be challenged. The Inquisitor also blocks Steal.",
+  "可选扩展 · 阵营": "Optional · Factions",
+  "先手选保皇派或改革派，其他人按座次交替分派。两派都在场时，不得对同阵营玩家政变、刺杀、窃取、审查或阻止其外援。只剩一派时解除限制。质疑不受阵营限制，仍只有一人获胜。": "The first player chooses Loyalists or Reformists. Alternate factions around the table. While both are active, you cannot target an ally with a Coup, Assassination, Steal or Examine, or block their Foreign Aid. Challenges are unrestricted. When only one faction remains, all targets are available. Only one player wins.",
+  "转派花 1 金改变自己的阵营，策反花 2 金改变另一人的阵营。费用进入公款池。这两种行动不能质疑或阻止。": "Pay 1 coin to change your own faction or 2 to switch another player. Pay into the treasury reserve. Neither action can be challenged or blocked.",
+  "侵吞公款需声明自己没有公爵。若遭质疑，可以亮出全部暗牌证明，再全部洗回并补牌，质疑者失去 1 点影响力。放弃证明或有公爵则本人失去 1 点，公款留在池中。": "Claim you have no Duke to embezzle the reserve. If challenged, show all your hidden cards, return them and draw replacements. The challenger loses one influence. If you have a Duke or decline to prove your claim, you lose one influence and the money stays in the reserve.",
+  "开局与谈判": "Setup and negotiation",
+  "2–6 人每种角色 3 张，7–8 人各 4 张，9–10 人各 5 张。总共 50 金。每人起始 2 金，双人局先手只有 1 金。首局按入座顺序，下一局由上局赢家先手。双人选牌变体中，每人先从独立的五种角色中暗选 1 张，再从第三套各发 1 张，剩 3 张组成宫廷。": "Use 3 copies per role for 2–6 players, 4 for 7–8 and 5 for 9–10. There are 50 coins. Each player starts with 2 except the first of two players, who takes 1. The first seat starts, then the previous winner in rematches. In a duel draft, both players secretly pick one of five roles from separate sets. Deal each one more card from the third set, leaving three in the Court.",
+  "可自由谈判，承诺没有约束力。不得私下展示手牌、赠送或借贷金币。": "You can negotiate, but promises are not binding. Do not show cards privately or give or lend coins.",
+  "连上这台 iPhone 的热点后扫码": "Connect to this iPhone’s hotspot, then scan.",
+  "同一 Wi-Fi 下扫码或打开邀请链接": "Scan or open the link on the same Wi-Fi.",
+  "请选择邀请地址以生成二维码": "Choose an address to generate a QR code.",
+  "未识别到局域网地址，请检查网络。": "No LAN address found. Check your network.",
+  "· 我": "· You",
+  "电脑": "Bot",
+  "离线": "Offline",
+  "房主": "Host",
+  "已入座": "Seated",
+  "· 先手": "· First",
+  "移除": "Remove",
+  "添加电脑": "Add bot",
+  "等待加入": "Open seat",
+  "替换大使，可查验对手暗牌": "Replaces the Ambassador and can examine a card.",
+  "阵营模式": "Factions",
+  "保皇派与改革派，可转派或策反": "Loyalists and Reformists, conversion and embezzlement.",
+  "双人选牌": "Duel draft",
+  "经典对局": "Classic",
+  "各自秘密选 1 张，再随机发 1 张。": "Each secretly picks one role and draws another.",
+  "每人随机获得 2 张暗牌。": "Each player gets two random cards.",
+  "先手 1 金，后手 2 金。": "The first player gets 1 coin and the other gets 2. ",
+  "牌数随人数调整。两人入座时可选双人选牌。": "Deck size adjusts to the table. Two players can choose a duel draft.",
+  "至少 2 人开局": "Need 2 players",
+  "开始游戏": "Start game",
+  "等待房主开始游戏…": "Waiting for the host to start…",
+  "等候入座": "Players",
+  "扩展玩法": "Expansions",
+  "张牌 · 每种": "cards ·",
+  "张": "each",
+  "待选阵营": "Choosing factions",
+  "仅剩一派 · 可互相攻击": "One side left · Any target",
+  "两派在场 · 只能攻击对立阵营": "Both sides active · Target rivals only",
+  "公款池": "Reserve",
+  "暗牌": "Hidden",
+  "出局": "Out",
+  "议事厅": "Council",
+  "宫廷": "Court",
+  "张　国库": "cards · Treasury",
+  "金": "coins",
+  "查看": "Show",
+  "隐藏": "Hide",
+  "你已出局，仍可旁观。": "You are out. You can keep watching.",
+  "我的暗牌": "My influence",
+  "你有至少 10 金，本回合必须发动政变。": "You have at least 10 coins. You must launch a Coup.",
+  "选一项行动。你可以声称自己拥有任意角色。": "Choose an action. You may claim any role.",
+  "阵营行动 · 公款池": "Faction actions · Reserve",
+  "声明角色": "Claim a role",
+  "轮到你行动": "Your turn",
+  "你赢了": "You win",
+  "获胜": "wins",
+  "返回房间再来一局": "Back to lobby",
+  "等待房主重开": "Waiting for the host",
+  "最后的影响力留在了": "Last influence held by",
+  "手中": "",
+  "、": ", ",
+  "暗选角色": "Secret draft",
+  "选择起始阵营": "Choose a starting faction",
+  "行动": "Take action",
+  "决定是否质疑": "Consider a challenge",
+  "决定是否阻止": "Consider a block",
+  "决定是否质疑反制": "Consider challenging the block",
+  "回应质疑": "Respond to a challenge",
+  "翻开一张牌": "Reveal a card",
+  "选择保留的牌": "Choose what to keep",
+  "选择一张牌供审查": "Offer a card for inspection",
+  "审查暗牌": "Examine a card",
+  "已锁定": "Locked in",
+  "等待回应": "Waiting for a response",
+  "当前行动": "Current move",
+  "正在": " · ",
+  "请查看你的暗牌": "Check your hidden cards",
+  "显示暗牌并继续": "Show cards and continue",
+  "你是先手。其他人将从你下家开始交替加入两派，最终只有一人获胜。": "You go first. The other players alternate factions in seat order. Only one player wins.",
+  "展示这张": "Show this card",
+  "正在审查你": "is examining you",
+  "选一张暗牌，仅向审判官展示。对方可以要求你换掉它。": "Show one of your hidden cards privately. The Inquisitor may make you exchange it.",
+  "归还原牌": "Let them keep it",
+  "强制换牌": "Force exchange",
+  "审查结果": "Examination",
+  "展示了": "showed ",
+  "只有你和对方知道这张牌。强制换牌会让对方先抽一张新牌，再把旧牌洗回宫廷。": "Only you and the other player know this card. If you force an exchange, they draw a new card before returning the old one.",
+  "秘密选择一名角色": "Pick a secret role",
+  "还会随机获得另一张牌。对手看不到你的选择。": "You will get a second card at random. Your opponent cannot see your choice.",
+  "✓ 已选": "✓ Selected",
+  "原牌": "Original",
+  "新牌": "New",
+  "确认保留 ·": "Keep ·",
+  "保留": "Keep",
+  "张暗牌": "hidden cards",
+  "未选中的": "Return the other",
+  "张会洗回宫廷。可以保留原牌。": "to the Court. You may keep your original cards.",
+  "翻开这张": "Reveal this card",
+  "失去 1 点影响力": "Lose one influence",
+  "。请选择一张牌永久翻开。": ". Choose one card to reveal permanently.",
+  "亮出全部暗牌证明没有公爵，再洗回并补牌。你也可以放弃证明。": "Show all hidden cards to prove you hold no Duke. Shuffle them back and draw replacements, or concede.",
+  "你持有公爵，无法证明。公款留在池中。": "You have a Duke and cannot prove your claim. The reserve stays intact.",
+  "亮出全部暗牌并补牌": "Show all and replace",
+  "放弃证明，失去影响力": "Concede and lose influence",
+  "质疑你持有公爵": "claims you have a Duke",
+  "亮出": "Reveal ",
+  "后洗回宫廷，随机补 1 张。也可以放弃证明。": ", shuffle it back and draw a replacement. You may concede.",
+  "你没有": "You have no ",
+  "，将失去 1 点影响力。": ". Lose one influence.",
+  "并补牌": " and replace",
+  "质疑你": "challenges you",
+  "对": "against",
+  "发动": " uses ",
+  "不阻止": "Allow",
+  "声明": "Claim ",
+  "并阻止": " and block",
+  "要阻止": "Block ",
+  "吗？": "?",
+  "。反制可以诈唬，也可能被质疑。": ". You may bluff a block. Others can challenge it.",
+  "不质疑": "Pass",
+  "发起质疑": "Challenge",
+  "你认为": "Do you think",
+  "有公爵吗？": "has a Duke?",
+  "对方声明没有公爵，要拿走公款池中的": "They claim no Duke and want the reserve of",
+  "金。若对方亮出全部暗牌证明清白，你将失去 1 点影响力。": "coins. If they show all their cards and prove it, you lose one influence.",
+  "声称是": "claims ",
+  "，要阻止": " to block ",
+  "的": "’s ",
+  "，声称自己是": ", claiming ",
+  "不质疑后仍可阻止。": " You can still block after passing.",
+  "要质疑": "Challenge the ",
+  "身份吗？": " claim?",
+  "。": ". ",
+  "质疑失败将失去 1 点影响力。": "An incorrect challenge costs one influence.",
+  "分配阵营": "Choose factions",
+  "对局结束": "Game over",
+  "第": "Turn",
+  "回合 ·": "·",
+  "全桌": "Table",
+  "记录": "History",
+  "开房手机请勿刷新或锁屏": "Keep the host iPhone open and unlocked",
+  "牌局动态": "Table news",
+  "花费 7 金，目标直接失去 1 点影响力。": "Pay 7 coins. The target loses one influence immediately.",
+  "先付 3 金。被质疑成功时退款，被阻止不退。": "Pay 3 coins. A successful challenge refunds the cost. A block does not.",
+  "拿走目标至多 2 金。": "Take up to 2 coins. ",
+  "，可以保留原牌。": ". You may keep your original cards.",
+  "从国库拿 3 金。": "Take 3 coins from the treasury.",
+  "向公款池支付 1 金，转为": "Pay 1 coin into the reserve and join the ",
+  "向公款池支付 2 金，改变一名玩家的阵营。": "Pay 2 coins into the reserve to change another player’s faction.",
+  "声明没有公爵，拿走公款池中的": "Claim no Duke and take the reserve of",
+  "金。若遭质疑，需要亮出全部暗牌证明，否则失去 1 点影响力。": "coins. If challenged, show all hidden cards or lose one influence.",
+  "声称你有": "Claim ",
+  "选择目标": "Choose a target",
+  "确认": "Confirm ",
+  "当前浏览器不支持全屏": "Full screen is unavailable in this browser.",
+  "请输入 4 位房间号": "Enter the four-digit room code.",
+  "请输入有效的局域网 IPv4 地址": "Enter a valid local IPv4 address.",
+  "移除玩家": "Remove player",
+  "确认移除": "Confirm removal",
+  "确定移除": "Remove",
+  "？": "?",
+  "请长按下方地址复制": "Press and hold the address to copy.",
+  "邀请链接已复制": "Invite link copied",
+  "行动记录": "Action history",
+  "全桌玩家": "All players",
+  "房间关闭后无法继续当前对局。": "Closing this room ends the current game.",
+  "离开后将由电脑接替你的座位。": "A bot will take your seat if you leave.",
+  "确定要离开房间吗？": "Leave this room?",
+  "离开房间": "Leave room",
+  "关闭房间": "Close room",
+  "确认离开": "Leave",
+  "结束本局并返回房间": "End game and return to lobby",
+  "公爵": "Duke",
+  "征税 +3": "Tax +3",
+  "阻止外援": "Blocks Foreign Aid",
+  "刺客": "Assassin",
+  "花 3 金刺杀": "Assassinate for 3",
+  "迫使目标失去影响力": "Forces a loss of influence",
+  "队长": "Captain",
+  "窃取至多 2 金": "Steal up to 2",
+  "阻止窃取": "Blocks Steal",
+  "抽 2 张再还 2 张": "Draw 2, return 2",
+  "伯爵夫人": "Contessa",
+  "防御角色": "Defense",
+  "阻止刺杀": "Blocks Assassination",
+  "换 1 张或审查": "Exchange 1 or examine",
+  "保皇派": "Loyalists",
+  "改革派": "Reformists",
+  "收入": "Income",
+  "从国库拿 1 金": "Take 1 coin",
+  "外援": "Foreign Aid",
+  "公爵可阻止": "Duke can block",
+  "政变": "Coup",
+  "必定移除 1 点影响力": "Lose 1 influence",
+  "征税": "Tax",
+  "从国库拿 3 金": "Take 3 coins",
+  "刺杀": "Assassinate",
+  "伯爵夫人可阻止": "Contessa can block",
+  "窃取": "Steal",
+  "队长或大使可阻止": "Captain or Ambassador can block",
+  "换牌": "Exchange",
+  "从宫廷抽 2 张再还 2 张": "Draw 2 from the Court, return 2",
+  "队长或审判官可阻止": "Captain or Inquisitor can block",
+  "从宫廷抽 1 张再还 1 张": "Draw 1 from the Court, return 1",
+  "审查": "Examine",
+  "私看对方选的一张暗牌，可以要求其换牌。": "See one card the target chooses. You may force an exchange.",
+  "转派": "Convert",
+  "自己换阵营": "Change your faction",
+  "策反": "Convert other",
+  "他人换阵营": "Change their faction",
+  "侵吞公款": "Embezzle",
+  "声明没有公爵": "Claim no Duke",
+  "房主已关闭房间": "The host closed the room.",
+  "座位已失效，请重新加入": "Your seat expired. Join again.",
+  "正在重新连接，请稍后重试": "Reconnecting. Try again shortly.",
+  "房主暂时没有响应，请让房主回到游戏页面": "No response. Ask the host to return to the game.",
+  "请用 Safari 打开 HTTPS 网页，或选择本机试玩": "Open the HTTPS site in Safari or choose Practice.",
+  "线路连接超时，请在首页换一条线路": "Connection timed out. Choose another server on the home screen.",
+  "房号分配失败，请重试": "Could not assign a room. Try again.",
+  "找不到房间，请确认房号、线路以及房主是否在线": "Room not found. Check the code and server and ask the host to stay online.",
+  "请重新加入房间": "Please rejoin the room.",
+  "本机模式": "Practice",
+  "离线版": "Offline",
+  "网页联机": "Online",
+  "连接中": "Connecting",
+  "等待房主": "Waiting for host",
+  "赤狐": "Red Fox",
+  "暗鸦": "Raven",
+  "银蛇": "Viper",
+  "黑桃": "Spade",
+  "钟摆": "Pendulum",
+  "雾灯": "Foglight",
+  "红隼": "Kestrel",
+  "夜鹰": "Nighthawk",
+  "白鲸": "Beluga",
+  "黑猫": "Black Cat",
+  "金雀": "Finch",
+  "灰狼": "Grey Wolf",
+  "对局已开始，请等待下一局": "Game in progress. Wait for the next one.",
+  "房间已满": "Room full",
+  "昵称需为 1～10 个可见字符": "Use 1 to 10 visible characters.",
+  "昵称已被使用，换一个试试": "Name taken. Try another.",
+  "请求无效": "Invalid request",
+  "地址无效": "Invalid address",
+  "房间过多，请稍后再试": "Too many rooms. Try again later.",
+  "找不到房间，请核对房间号": "Check your room code.",
+  "仅房主可操作": "Only the host can do that.",
+  "请先移除离线玩家": "Remove offline players first.",
+  "操作已过期，请按当前提示重新选择": "That action expired. Choose again.",
+  "需要 2 至 10 名玩家": "You need 2 to 10 players.",
+  "双人选牌 · 各自秘密保留一个角色": "Duel draft · Make a secret pick",
+  "发牌完成，": "Cards dealt. ",
+  " 先手": " goes first.",
+  " 选择": " chose ",
+  "，其余按座次交替分派": ". Factions alternate by seat.",
+  " 成为唯一幸存者": " is the last survivor.",
+  " 向公款池支付 ": " paid ",
+  " 金，": " coins. ",
+  " 转为": " switched to ",
+  " 声明没有公爵，尝试侵吞公款 ": " claimed no Duke to embezzle ",
+  " 金": " coins",
+  " 声称是": " claimed ",
+  "，对 ": " against ",
+  " 发动": " used ",
+  "，选择": " chose ",
+  "（支付 ": " (paid ",
+  " 金）": " coins)",
+  " 阻止了": " blocked ",
+  " 从 ": " from ",
+  " 处拿走 ": " took ",
+  " 拿走公款池中的 ": " took the reserve of ",
+  " 获得 ": " gained ",
+  " 质疑 ": " challenged ",
+  "，认为其持有公爵": " for holding a Duke",
+  " 的": "’s ",
+  "身份": " role",
+  " 放弃证明，公款仍归公款池": " conceded. The reserve stays intact.",
+  "侵吞公款被质疑成功": "Embezzlement challenged successfully",
+  " 出示": " showed ",
+  "，证明没有公爵，全部洗回并补牌": " to prove no Duke and drew replacements.",
+  "质疑失败": "Challenge failed",
+  " 亮出": " showed ",
+  "，洗回宫廷并补牌": " and drew a replacement.",
+  " 未能证明身份": " could not prove the claim.",
+  "行动取消，退还 ": "Action cancelled. Refunded ",
+  "身份被质疑成功": "Successful challenge",
+  " 失去影响力，翻开": " lost influence and revealed ",
+  " 被放逐，余款归还国库": " was exiled. Remaining coins returned.",
+  " 换牌完成，归还 ": " exchanged and returned ",
+  " 张牌": " cards",
+  "审查结束，": "Examination complete. ",
+  " 从宫廷换了 1 张暗牌": " drew one replacement",
+  " 保留原牌": " kept the original card",
+  "当前不能这样操作": "That move is unavailable.",
+  "选牌完成，每人再获得 1 张随机牌": "Draft complete. Each player draws a random card.",
+  "，尝试阻止": " and tried to block ",
+  "局域网": "Local",
+  "牌桌繁忙，请稍后重试": "Table busy. Try again.",
+  "请在开房手机上创建房间": "Create the room on the host phone.",
+  "请让开房手机保持游戏页面在前台": "Keep the game open on the host iPhone."
+};
+if(typeof module!=='undefined')module.exports=english;
 };
 modules["./game"] = function(require,module){
 'use strict';
+// Preserve player-supplied names and chat. Translate only system events and bot labels.
+const dictionary=require('./public/en');
+const term=key=>Object.hasOwn(dictionary,key)?dictionary[key]:key;
+const displayEn=p=>(p.bot||p.ghost)?term(p.name):p.name;
 const {randomInt}=require('node:crypto');
 const {ROLES,SIDES,MAX_PLAYERS,copiesFor,rolesFor,movesFor}=require('./public/data');
 function check(ok,msg='操作已过期，请按当前提示重新选择'){if(!ok)throw Error(msg)}
@@ -1349,8 +1705,8 @@ function opponents(g,p){
 }
 const handSlots=p=>p.hand.flatMap((r,i)=>r===null?[]:[i]);
 const has=(p,r)=>p.hand.includes(r);
-function log(g,text){
-  g.log.unshift({turn:g.round,text});
+function log(g,text,en){
+  g.log.unshift({turn:g.round,text,en});
   if(g.log.length>100)g.log.pop();
 }
 function stage(g,phase,waiting){
@@ -1377,12 +1733,12 @@ function start(g){
   for(const p of g.players)p.coins=n===2&&p.id===g.current?1:2;
   if(g.variants.draft){
     g.deck=shuffle([...g.roles]);
-    log(g,'双人选牌 · 各自秘密保留一个角色');
+    log(g,'双人选牌 · 各自秘密保留一个角色', "Duel draft · Make a secret pick");
     stage(g,'draft',g.players);
   }else{
     g.deck=shuffle(Array(copiesFor(n)).fill(g.roles).flat());
     for(const p of g.players)p.hand=g.deck.splice(-2);
-    log(g,"发牌完成，"+player(g,g.current).name+" 先手");
+    log(g,"发牌完成，"+player(g,g.current).name+" 先手", "Cards dealt. "+displayEn(player(g,g.current))+" goes first.");
     begin(g);
   }
 }
@@ -1393,7 +1749,7 @@ function begin(g){
 function assignSides(g,side){
   const first=g.players.findIndex(p=>p.id===g.current),n=g.players.length;
   for(let i=0;i<n;i++)g.players[(first+i)%n].side=(side+i)%2;
-  log(g,g.players[first].name+' 选择'+SIDES[side]+'，其余按座次交替分派');
+  log(g,g.players[first].name+' 选择'+SIDES[side]+'，其余按座次交替分派', displayEn(g.players[first])+" chose "+term(SIDES[side])+". Factions alternate by seat.");
   turn(g);
 }
 function turn(g){
@@ -1407,7 +1763,7 @@ function finish(g){
   if(remain.length===1){
     const winner=remain[0];
     g.winner=g.lastWinner=winner.id;
-    log(g,winner.name+' 成为唯一幸存者');
+    log(g,winner.name+' 成为唯一幸存者', displayEn(winner)+" is the last survivor.");
     stage(g,'over',[]);
     return;
   }
@@ -1425,15 +1781,16 @@ function declare(g,p,a){
     const subject=target||p;
     g.reserve+=move.cost;
     subject.side=1-subject.side;
-    log(g,p.name+' 向公款池支付 '+move.cost+' 金，'+subject.name+' 转为'+SIDES[subject.side]);
+    log(g,p.name+' 向公款池支付 '+move.cost+' 金，'+subject.name+' 转为'+SIDES[subject.side], displayEn(p)+" paid "+move.cost+" coins. "+displayEn(subject)+" switched to "+term(SIDES[subject.side]));
     return finish(g);
   }
   if(move.negative){
-    log(g,p.name+' 声明没有公爵，尝试侵吞公款 '+g.reserve+' 金');
+    log(g,p.name+' 声明没有公爵，尝试侵吞公款 '+g.reserve+' 金', displayEn(p)+" claimed no Duke to embezzle "+g.reserve+" coins");
     return stage(g,'challenge',others(g,p));
   }
   log(g,p.name+(move.role!=null?' 声称是'+ROLES[move.role].name:'')+
-    (target?'，对 '+target.name+' 发动':'，选择')+move.name+(move.cost?'（支付 '+move.cost+' 金）':''));
+    (target?'，对 '+target.name+' 发动':'，选择')+move.name+(move.cost?'（支付 '+move.cost+' 金）':''), displayEn(p)+(move.role!=null?" claimed "+term(ROLES[move.role].name):'')+
+    (target?" against "+displayEn(target)+" used ":" chose ")+term(move.name)+(move.cost?" (paid "+move.cost+" coins)":''));
   if(move.role!=null)stage(g,'challenge',others(g,p));
   else defend(g);
 }
@@ -1447,13 +1804,13 @@ function defend(g){
   stage(g,'block',eligible);
 }
 function blocked(g){
-  log(g,player(g,g.pending.blocker).name+' 阻止了'+g.moves[g.pending.key].name);
+  log(g,player(g,g.pending.blocker).name+' 阻止了'+g.moves[g.pending.key].name, displayEn(player(g,g.pending.blocker))+" blocked "+term(g.moves[g.pending.key].name));
   finish(g);
 }
 function steal(g,p,t){
   const amount=Math.min(t.coins,2);
   t.coins-=amount;p.coins+=amount;
-  log(g,p.name+' 从 '+t.name+' 处拿走 '+amount+' 金');
+  log(g,p.name+' 从 '+t.name+' 处拿走 '+amount+' 金', displayEn(p)+' took '+amount+' coins from '+displayEn(t));
 }
 function resolve(g){
   g.dispute=null;
@@ -1462,7 +1819,7 @@ function resolve(g){
   if(key==='examine')return stage(g,'offer',[t]);
   if(key==='embezzle'){
     p.coins+=g.reserve;
-    log(g,p.name+' 拿走公款池中的 '+g.reserve+' 金');
+    log(g,p.name+' 拿走公款池中的 '+g.reserve+' 金', displayEn(p)+" took the reserve of "+g.reserve+" coins");
     g.reserve=0;
     return finish(g);
   }
@@ -1476,7 +1833,7 @@ function resolve(g){
   else{
     const n=Math.min(treasury(g),{income:1,aid:2,tax:3}[key]);
     p.coins+=n;
-    log(g,p.name+' 获得 '+n+' 金');
+    log(g,p.name+' 获得 '+n+' 金', displayEn(p)+" gained "+n+" coins");
   }
   finish(g);
 }
@@ -1484,7 +1841,7 @@ function dispute(g,p){
   const {blocker,blockRole,key}=g.pending;
   const claim=player(g,blocker||g.current);
   g.dispute={claim:claim.id,role:blockRole??g.moves[key].role,challenger:p.id};
-  log(g,p.name+' 质疑 '+claim.name+(key==='embezzle'?'，认为其持有公爵':' 的'+ROLES[g.dispute.role].name+'身份'));
+  log(g,p.name+' 质疑 '+claim.name+(key==='embezzle'?'，认为其持有公爵':' 的'+ROLES[g.dispute.role].name+'身份'), displayEn(p)+" challenged "+displayEn(claim)+(key==='embezzle'?" for holding a Duke":"’s "+term(ROLES[g.dispute.role].name)+" role"));
   stage(g,'proof',[claim]);
 }
 function proof(g,p,show){
@@ -1493,12 +1850,12 @@ function proof(g,p,show){
   if(key==='embezzle'){
     // Keep the reserve untouched until the negative claim is settled.
     if(!show){
-      log(g,p.name+' 放弃证明，公款仍归公款池');
+      log(g,p.name+' 放弃证明，公款仍归公款池', displayEn(p)+" conceded. The reserve stays intact.");
       return lose(g,p,'end','侵吞公款被质疑成功');
     }
     check(!has(p,0));
     const slots=handSlots(p);
-    log(g,p.name+' 出示'+slots.map(i=>ROLES[p.hand[i]].name).join('、')+'，证明没有公爵，全部洗回并补牌');
+    log(g,p.name+' 出示'+slots.map(i=>ROLES[p.hand[i]].name).join('、')+'，证明没有公爵，全部洗回并补牌', displayEn(p)+" showed "+slots.map(i=>term(ROLES[p.hand[i]].name)).join(", ")+" to prove no Duke and drew replacements.");
     g.deck.push(...slots.map(i=>p.hand[i]));
     shuffle(g.deck);
     for(const i of slots)p.hand[i]=g.deck.pop();
@@ -1509,13 +1866,13 @@ function proof(g,p,show){
     check(i>=0);
     g.deck.push(role);
     p.hand[i]=shuffle(g.deck).pop();
-    log(g,p.name+' 亮出'+ROLES[role].name+'，洗回宫廷并补牌');
+    log(g,p.name+' 亮出'+ROLES[role].name+'，洗回宫廷并补牌', displayEn(p)+" showed "+term(ROLES[role].name)+" and drew a replacement.");
     return lose(g,q,blocker?'blocked':'defend','质疑失败');
   }
-  log(g,p.name+' 未能证明身份');
+  log(g,p.name+' 未能证明身份', displayEn(p)+" could not prove the claim.");
   if(!blocker&&g.moves[key].cost){
     p.coins+=g.moves[key].cost;
-    log(g,'行动取消，退还 '+g.moves[key].cost+' 金');
+    log(g,'行动取消，退还 '+g.moves[key].cost+' 金', "Action cancelled. Refunded "+g.moves[key].cost+" coins");
   }
   lose(g,p,blocker?'resolve':'end','身份被质疑成功');
 }
@@ -1526,7 +1883,7 @@ function lose(g,p,next,reason){
 function reveal(g,p,slot){
   const role=p.hand[slot],{next}=g.loss;
   p.shown.push(role);p.hand[slot]=null;
-  log(g,p.name+' 失去影响力，翻开'+ROLES[role].name);
+  log(g,p.name+' 失去影响力，翻开'+ROLES[role].name, displayEn(p)+" lost influence and revealed "+term(ROLES[role].name));
   g.loss=null;g.dispute=null;
   if(!alive(p)){
     // Rulebook p. 6: a failed defence against theft still pays the Captain
@@ -1535,7 +1892,7 @@ function reveal(g,p,slot){
       steal(g,player(g,g.current),p);
     }
     p.coins=0;
-    log(g,p.name+' 被放逐，余款归还国库');
+    log(g,p.name+' 被放逐，余款归还国库', displayEn(p)+" was exiled. Remaining coins returned.");
     if(survivors(g).length===1){
       if(next==='resolve'&&g.pending.key==='embezzle')return resolve(g);
       return finish(g);
@@ -1552,7 +1909,7 @@ function exchange(g,p,keep){
   slots.forEach((i,j)=>p.hand[i]=cards[keep[j]]);
   g.deck.push(...cards.filter((_,i)=>!keep.includes(i)));
   shuffle(g.deck);g.extra=[];
-  log(g,p.name+' 换牌完成，归还 '+g.moves.swap.draw+' 张牌');
+  log(g,p.name+' 换牌完成，归还 '+g.moves.swap.draw+' 张牌', displayEn(p)+" exchanged and returned "+g.moves.swap.draw+" cards");
   finish(g);
 }
 function examine(g,replace){
@@ -1564,7 +1921,7 @@ function examine(g,replace){
     g.deck.push(old);
     shuffle(g.deck);
   }
-  log(g,'审查结束，'+t.name+(replace?' 从宫廷换了 1 张暗牌':' 保留原牌'));
+  log(g,'审查结束，'+t.name+(replace?' 从宫廷换了 1 张暗牌':' 保留原牌'), "Examination complete. "+displayEn(t)+(replace?" drew one replacement":" kept the original card"));
   g.examinedSlot=null;
   finish(g);
 }
@@ -1617,7 +1974,7 @@ function act(g,p,a){
           g.discard.push(...g.roles.filter(r=>r!==q.pick));
           delete q.pick;
         }
-        log(g,'选牌完成，每人再获得 1 张随机牌');
+        log(g,'选牌完成，每人再获得 1 张随机牌', "Draft complete. Each player draws a random card.");
         begin(g);
       }
       break;
@@ -1633,7 +1990,7 @@ function act(g,p,a){
     case 'challenge':dispute(g,p);break;
     case 'block':
       g.pending.blocker=p.id;g.pending.blockRole=option.role;
-      log(g,p.name+' 声称是'+ROLES[option.role].name+'，尝试阻止'+g.moves[g.pending.key].name);
+      log(g,p.name+' 声称是'+ROLES[option.role].name+'，尝试阻止'+g.moves[g.pending.key].name, displayEn(p)+" claimed "+term(ROLES[option.role].name)+" and tried to block "+term(g.moves[g.pending.key].name));
       stage(g,'challengeBlock',others(g,p));break;
     case 'show':case 'concede':proof(g,p,option.type==='show');break;
     case 'lose':reveal(g,p,option.slot);break;
@@ -1699,7 +2056,6 @@ function plan(g,p){
   return {type:'answer',index:options(g,p).findIndex(o=>JSON.stringify(o)===JSON.stringify(pick))};
 }
 module.exports={check,start,reset,act,view,options,needs,choose,plan};
-
 };
 modules["./rooms"] = function(require,module){
 'use strict';
@@ -1817,7 +2173,6 @@ function tick(now=Date.now()) {
   }
 }
 module.exports={rooms,dispatch,tick,qr};
-
 };
   const {rooms,dispatch,tick,qr}=load('./rooms');
   const table=()=>rooms.values().next().value;
