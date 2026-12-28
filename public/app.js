@@ -2,8 +2,9 @@
 const $=s=>document.querySelector(s), main=$('main'),modal=$('#modal');
 const phone=$('meta[name="phone"]')?.content;
 const web=window.CoupWeb;
-let automaticName=!localStorage.coupAlias||localStorage.coupAliasAuto===localStorage.coupAlias;
-let name=automaticName?randomName():localStorage.coupAlias;
+const savedAlias=localStorage.coupAlias;
+let automaticName=isRolledName(savedAlias,localStorage.coupAliasAuto);
+let name=automaticName?randomName():savedAlias;
 let code=new URL(location.href).searchParams.get('room')||'';
 let session=web?web.resume:JSON.parse(sessionStorage.coupSeat||'null');
 if(code&&session?.code!==code) session=null;
