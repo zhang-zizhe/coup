@@ -30,15 +30,15 @@ write(web/'engine.js',engine)
 source=read(public/'index.html')
 before=source.split('<link rel="stylesheet"')[0]
 before+='<meta name="apple-mobile-web-app-capable" content="yes">\n'
-before+='<meta name="description" content="政变 COUP · 2–6 人手机诈唬桌游。四位房间号、扫码入座，支持经典玩法、双人选牌与离线试玩。">\n'
+before+='<meta name="description" content="政变 COUP · 2–10 人手机诈唬桌游。四位房间号、扫码入座，支持审判官、阵营模式、双人选牌与离线试玩。">\n'
 after='</head>'+source.split('</head>')[1]
 tags='<link rel="stylesheet" href="public/style.css">\n<link rel="icon" href="public/crest.svg">\n'
 for path in ['public/data.js','web/mqtt.min.js','web/crypto.js','web/engine.js','web/online.js','public/app.js','web/install.js']:
-    tags+='<script defer src="'+path+'?v=1.0.0"></script>\n'
+    tags+='<script defer src="'+path+'?v=1.1.0"></script>\n'
 write(root/'index.html',before+tags+after)
 
 css=read(public/'style.css')
-for name,mime in [('title.woff','font/woff'),('deck.webp','image/webp'),('city.webp','image/webp')]:
+for name,mime in [('title.woff','font/woff'),('deck.webp','image/webp'),('inquisitor.webp','image/webp'),('city.webp','image/webp')]:
     css=css.replace('url(art/'+name+')','url('+data(public/'art'/name,mime)+')')
 body=before+'<meta name="offline" content="true"><style>'+css+'</style>'+after
 js=''.join(script(s) for s in [read(public/'data.js'),engine,read(web/'online.js'),read(public/'app.js')])

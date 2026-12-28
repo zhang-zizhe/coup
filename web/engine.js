@@ -1292,25 +1292,40 @@ const ROLES=[
   {name:'刺客',en:'ASSASSIN',color:'#ff674d',skill:'花 3 金刺杀',block:'迫使目标失去影响力'},
   {name:'队长',en:'CAPTAIN',color:'#66aef1',skill:'窃取至多 2 金',block:'阻止窃取'},
   {name:'大使',en:'AMBASSADOR',color:'#58ceae',skill:'抽 2 张再还 2 张',block:'阻止窃取'},
-  {name:'伯爵夫人',en:'CONTESSA',color:'#d593f4',skill:'防御角色',block:'阻止刺杀'}
+  {name:'伯爵夫人',en:'CONTESSA',color:'#d593f4',skill:'防御角色',block:'阻止刺杀'},
+  {name:'审判官',en:'INQUISITOR',color:'#83e1f2',skill:'换 1 张或审查',block:'阻止窃取'}
 ];
-const MOVES={
+const SIDES=['保皇派','改革派'];
+const MAX_PLAYERS=10;
+const copiesFor=n=>n<=6?3:n<=8?4:5;
+const rolesFor=variants=>[0,1,2,variants.inquisitor?5:3,4];
+const BASIC={
   income:{name:'收入',detail:'从国库拿 1 金',amount:'+1',icon:'coin'},
   aid:{name:'外援',detail:'公爵可阻止',amount:'+2',icon:'aid',blocks:[0]},
   coup:{name:'政变',detail:'必定移除 1 点影响力',amount:'−7',cost:7,target:true,icon:'coup'},
   tax:{name:'征税',detail:'从国库拿 3 金',amount:'+3',role:0},
   kill:{name:'刺杀',detail:'伯爵夫人可阻止',amount:'−3',role:1,cost:3,target:true,blocks:[4]},
   steal:{name:'窃取',detail:'队长或大使可阻止',amount:'≤2',role:2,target:true,blocks:[2,3]},
-  swap:{name:'换牌',detail:'从宫廷抽 2 张再还 2 张',amount:'⇄',role:3}
+  swap:{name:'换牌',detail:'从宫廷抽 2 张再还 2 张',amount:'⇄',role:3,draw:2}
 };
-if(typeof module!=='undefined')module.exports={ROLES,MOVES};
+const INQUISITOR={
+  steal:{...BASIC.steal,detail:'队长或审判官可阻止',blocks:[2,5]},
+  swap:{...BASIC.swap,detail:'从宫廷抽 1 张再还 1 张',role:5,draw:1},
+  examine:{name:'审查',detail:'私看对方选的一张暗牌，可以要求其换牌。',amount:'',role:5,target:true}
+};
+const FACTIONS={
+  convert:{name:'转派',detail:'自己换阵营',amount:'−1',cost:1,icon:'swap'},
+  convertOther:{name:'策反',detail:'他人换阵营',amount:'−2',cost:2,icon:'group',target:true},
+  embezzle:{name:'侵吞公款',detail:'声明没有公爵',amount:'',icon:'aid',negative:true}
+};
+const movesFor=v=>({...BASIC,...(v.inquisitor&&INQUISITOR),...(v.factions&&FACTIONS)});
+if(typeof module!=='undefined')module.exports={ROLES,SIDES,MAX_PLAYERS,copiesFor,rolesFor,movesFor};
 
 };
 modules["./game"] = function(require,module){
 'use strict';
 const {randomInt}=require('node:crypto');
-const {ROLES,MOVES}=require('./public/data');
-const roles=ROLES.map((_,i)=>i);
+const {ROLES,SIDES,MAX_PLAYERS,copiesFor,rolesFor,movesFor}=require('./public/data');
 function check(ok,msg='操作已过期，请按当前提示重新选择'){if(!ok)throw Error(msg)}
 const choose=xs=>xs[randomInt(xs.length)];
 function shuffle(xs){
@@ -1324,7 +1339,14 @@ const player=(g,id)=>g.players.find(p=>p.id===id);
 const alive=p=>p.hand.some(r=>r!==null);
 const survivors=g=>g.players.filter(alive);
 const others=(g,p)=>survivors(g).filter(q=>p!==q);
-const treasury=g=>50-g.players.reduce((n,p)=>n+p.coins,0);
+const treasury=g=>50-g.reserve-g.players.reduce((n,p)=>n+p.coins,0);
+// Allegiances restrict attacks and blocking aid, never challenges or conversions.
+function opponents(g,p){
+  const all=others(g,p);
+  if(!g.variants.factions)return all;
+  const rivals=all.filter(q=>q.side!==p.side);
+  return rivals.length?rivals:all;
+}
 const handSlots=p=>p.hand.flatMap((r,i)=>r===null?[]:[i]);
 const has=(p,r)=>p.hand.includes(r);
 function log(g,text){
@@ -1338,29 +1360,41 @@ function stage(g,phase,waiting){
 }
 function reset(g){
   Object.assign(g,{round:0,current:null,log:[],deck:[],extra:[],discard:[],pending:null,
-    dispute:null,loss:null,winner:null});
+    dispute:null,loss:null,winner:null,reserve:0,examinedSlot:null});
   for(const p of g.players){
-    p.hand=[];p.shown=[];delete p.pick;
+    p.hand=[];p.shown=[];delete p.pick;delete p.side;
   }
   stage(g,'lobby',[]);
 }
 function start(g){
   const n=g.players.length;
-  check(n>=2&&n<=6,'需要 2 至 6 名玩家');
+  check(n>=2&&n<=MAX_PLAYERS,'需要 2 至 10 名玩家');
   reset(g);
+  g.roles=rolesFor(g.variants);
+  g.moves=movesFor(g.variants);
   if(n!==2)g.variants.draft=false;
   g.current=player(g,g.lastWinner)?.id||g.players[0].id;
   for(const p of g.players)p.coins=n===2&&p.id===g.current?1:2;
   if(g.variants.draft){
-    g.deck=shuffle([...roles]);
+    g.deck=shuffle([...g.roles]);
     log(g,'双人选牌 · 各自秘密保留一个角色');
     stage(g,'draft',g.players);
   }else{
-    g.deck=shuffle([...roles,...roles,...roles]);
+    g.deck=shuffle(Array(copiesFor(n)).fill(g.roles).flat());
     for(const p of g.players)p.hand=g.deck.splice(-2);
     log(g,"发牌完成，"+player(g,g.current).name+" 先手");
-    turn(g);
+    begin(g);
   }
+}
+function begin(g){
+  if(g.variants.factions)stage(g,'allegiance',[player(g,g.current)]);
+  else turn(g);
+}
+function assignSides(g,side){
+  const first=g.players.findIndex(p=>p.id===g.current),n=g.players.length;
+  for(let i=0;i<n;i++)g.players[(first+i)%n].side=(side+i)%2;
+  log(g,g.players[first].name+' 选择'+SIDES[side]+'，其余按座次交替分派');
+  turn(g);
 }
 function turn(g){
   g.round++;
@@ -1384,9 +1418,20 @@ function finish(g){
   turn(g);
 }
 function declare(g,p,a){
-  const move=MOVES[a.key], target=player(g,a.target);
+  const move=g.moves[a.key], target=player(g,a.target);
   g.pending={key:a.key,target:target?.id,blocker:null,blockRole:null};
   p.coins-=move.cost||0;
+  if(a.key==='convert'||a.key==='convertOther'){
+    const subject=target||p;
+    g.reserve+=move.cost;
+    subject.side=1-subject.side;
+    log(g,p.name+' 向公款池支付 '+move.cost+' 金，'+subject.name+' 转为'+SIDES[subject.side]);
+    return finish(g);
+  }
+  if(move.negative){
+    log(g,p.name+' 声明没有公爵，尝试侵吞公款 '+g.reserve+' 金');
+    return stage(g,'challenge',others(g,p));
+  }
   log(g,p.name+(move.role!=null?' 声称是'+ROLES[move.role].name:'')+
     (target?'，对 '+target.name+' 发动':'，选择')+move.name+(move.cost?'（支付 '+move.cost+' 金）':''));
   if(move.role!=null)stage(g,'challenge',others(g,p));
@@ -1396,13 +1441,13 @@ function declare(g,p,a){
 function defend(g){
   g.dispute=null;
   const {key,target}=g.pending;
-  if(!MOVES[key].blocks)return resolve(g);
-  const eligible=target?[player(g,target)].filter(alive):others(g,player(g,g.current));
+  if(!g.moves[key].blocks)return resolve(g);
+  const eligible=target?[player(g,target)].filter(alive):opponents(g,player(g,g.current));
   if(!eligible.length)return resolve(g);
   stage(g,'block',eligible);
 }
 function blocked(g){
-  log(g,player(g,g.pending.blocker).name+' 阻止了'+MOVES[g.pending.key].name);
+  log(g,player(g,g.pending.blocker).name+' 阻止了'+g.moves[g.pending.key].name);
   finish(g);
 }
 function steal(g,p,t){
@@ -1414,12 +1459,19 @@ function resolve(g){
   g.dispute=null;
   const p=player(g,g.current),{key,target}=g.pending,t=player(g,target);
   if(t&&!alive(t))return finish(g);
+  if(key==='examine')return stage(g,'offer',[t]);
+  if(key==='embezzle'){
+    p.coins+=g.reserve;
+    log(g,p.name+' 拿走公款池中的 '+g.reserve+' 金');
+    g.reserve=0;
+    return finish(g);
+  }
   if(key==='swap'){
-    g.extra=g.deck.splice(-2);
+    g.extra=g.deck.splice(-g.moves.swap.draw);
     stage(g,'exchange',[p]);
     return;
   }
-  if(key==='kill'||key==='coup')return lose(g,t,'end',MOVES[key].name);
+  if(key==='kill'||key==='coup')return lose(g,t,'end',g.moves[key].name);
   if(key==='steal')steal(g,p,t);
   else{
     const n=Math.min(treasury(g),{income:1,aid:2,tax:3}[key]);
@@ -1431,13 +1483,27 @@ function resolve(g){
 function dispute(g,p){
   const {blocker,blockRole,key}=g.pending;
   const claim=player(g,blocker||g.current);
-  g.dispute={claim:claim.id,role:blockRole??MOVES[key].role,challenger:p.id};
-  log(g,p.name+' 质疑 '+claim.name+' 的'+ROLES[g.dispute.role].name+'身份');
+  g.dispute={claim:claim.id,role:blockRole??g.moves[key].role,challenger:p.id};
+  log(g,p.name+' 质疑 '+claim.name+(key==='embezzle'?'，认为其持有公爵':' 的'+ROLES[g.dispute.role].name+'身份'));
   stage(g,'proof',[claim]);
 }
 function proof(g,p,show){
   const {role,challenger}=g.dispute,q=player(g,challenger);
   const {blocker,key}=g.pending;
+  if(key==='embezzle'){
+    // Keep the reserve untouched until the negative claim is settled.
+    if(!show){
+      log(g,p.name+' 放弃证明，公款仍归公款池');
+      return lose(g,p,'end','侵吞公款被质疑成功');
+    }
+    check(!has(p,0));
+    const slots=handSlots(p);
+    log(g,p.name+' 出示'+slots.map(i=>ROLES[p.hand[i]].name).join('、')+'，证明没有公爵，全部洗回并补牌');
+    g.deck.push(...slots.map(i=>p.hand[i]));
+    shuffle(g.deck);
+    for(const i of slots)p.hand[i]=g.deck.pop();
+    return lose(g,q,'resolve','质疑失败');
+  }
   if(show){
     const i=p.hand.indexOf(role);
     check(i>=0);
@@ -1447,9 +1513,9 @@ function proof(g,p,show){
     return lose(g,q,blocker?'blocked':'defend','质疑失败');
   }
   log(g,p.name+' 未能证明身份');
-  if(!blocker&&MOVES[key].cost){
-    p.coins+=MOVES[key].cost;
-    log(g,'行动取消，退还 '+MOVES[key].cost+' 金');
+  if(!blocker&&g.moves[key].cost){
+    p.coins+=g.moves[key].cost;
+    log(g,'行动取消，退还 '+g.moves[key].cost+' 金');
   }
   lose(g,p,blocker?'resolve':'end','身份被质疑成功');
 }
@@ -1470,7 +1536,10 @@ function reveal(g,p,slot){
     }
     p.coins=0;
     log(g,p.name+' 被放逐，余款归还国库');
-    if(survivors(g).length===1)return finish(g);
+    if(survivors(g).length===1){
+      if(next==='resolve'&&g.pending.key==='embezzle')return resolve(g);
+      return finish(g);
+    }
   }
   if(next==='defend')return defend(g);
   if(next==='blocked')return blocked(g);
@@ -1483,30 +1552,51 @@ function exchange(g,p,keep){
   slots.forEach((i,j)=>p.hand[i]=cards[keep[j]]);
   g.deck.push(...cards.filter((_,i)=>!keep.includes(i)));
   shuffle(g.deck);g.extra=[];
-  log(g,p.name+' 换牌完成，归还 2 张牌');
+  log(g,p.name+' 换牌完成，归还 '+g.moves.swap.draw+' 张牌');
+  finish(g);
+}
+function examine(g,replace){
+  const t=player(g,g.pending.target),slot=g.examinedSlot;
+  if(replace){
+    // Draw before returning the offered card. Do not publish either identity.
+    const old=t.hand[slot];
+    t.hand[slot]=g.deck.pop();
+    g.deck.push(old);
+    shuffle(g.deck);
+  }
+  log(g,'审查结束，'+t.name+(replace?' 从宫廷换了 1 张暗牌':' 保留原牌'));
+  g.examinedSlot=null;
   finish(g);
 }
 const needs=(g,p)=>g.wait?.includes(p.id);
 function options(g,p){
   if(!needs(g,p))return [];
   switch(g.phase){
-    case 'draft':return roles.map(role=>({type:'pick',role}));
-    case 'turn':return Object.entries(MOVES).flatMap(([key,m])=>{
+    case 'draft':return g.roles.map(role=>({type:'pick',role}));
+    case 'allegiance':return SIDES.map((_,side)=>({type:'side',side}));
+    case 'turn':return Object.entries(g.moves).flatMap(([key,m])=>{
       if(p.coins<(m.cost||0)||p.coins>=10&&key!=='coup')return [];
+      if(m.negative&&!g.reserve)return [];
       // A declaration is never conditioned on actually holding the role.
       if(!m.target)return [{type:'move',key}];
-      return others(g,p).filter(q=>key!=='steal'||q.coins>0).map(q=>({type:'move',key,target:q.id}));
+      const targets=key==='convertOther'?others(g,p):opponents(g,p);
+      return targets.filter(q=>key!=='steal'||q.coins>0).map(q=>({type:'move',key,target:q.id}));
     });
     case 'challenge':case 'challengeBlock':return [{type:'pass'},{type:'challenge'}];
-    case 'block':return [{type:'pass'},...MOVES[g.pending.key].blocks.map(role=>({type:'block',role}))];
-    case 'proof':return [...(has(p,g.dispute.role)?[{type:'show'}]:[]),{type:'concede'}];
+    case 'block':return [{type:'pass'},...g.moves[g.pending.key].blocks.map(role=>({type:'block',role}))];
+    case 'proof':{
+      const canShow=g.pending.key==='embezzle'?!has(p,0):has(p,g.dispute.role);
+      return [...(canShow?[{type:'show'}]:[]),{type:'concede'}];
+    }
+    case 'offer':return handSlots(p).map(slot=>({type:'offer',slot}));
+    case 'inspect':return [{type:'return'},{type:'replace'}];
     case 'loss':return handSlots(p).map(slot=>({type:'lose',slot}));
     case 'exchange':{
-      const n=handSlots(p).length;
+      const n=handSlots(p).length,total=n+g.extra.length;
       const result=[];
-      for(let i=0;i<n+2;i++){
+      for(let i=0;i<total;i++){
         if(n===1)result.push({type:'keep',keep:[i]});
-        else for(let j=i+1;j<n+2;j++)result.push({type:'keep',keep:[i,j]});
+        else for(let j=i+1;j<total;j++)result.push({type:'keep',keep:[i,j]});
       }
       return result;
     }
@@ -1524,13 +1614,14 @@ function act(g,p,a){
       if(!remaining()){
         for(const q of g.players){
           q.hand=[q.pick,g.deck.pop()];
-          g.discard.push(...roles.filter(r=>r!==q.pick));
+          g.discard.push(...g.roles.filter(r=>r!==q.pick));
           delete q.pick;
         }
         log(g,'选牌完成，每人再获得 1 张随机牌');
-        turn(g);
+        begin(g);
       }
       break;
+    case 'side':assignSides(g,option.side);break;
     case 'move':declare(g,p,option);break;
     case 'pass':
       if(!remaining()){
@@ -1542,11 +1633,16 @@ function act(g,p,a){
     case 'challenge':dispute(g,p);break;
     case 'block':
       g.pending.blocker=p.id;g.pending.blockRole=option.role;
-      log(g,p.name+' 声称是'+ROLES[option.role].name+'，尝试阻止'+MOVES[g.pending.key].name);
+      log(g,p.name+' 声称是'+ROLES[option.role].name+'，尝试阻止'+g.moves[g.pending.key].name);
       stage(g,'challengeBlock',others(g,p));break;
     case 'show':case 'concede':proof(g,p,option.type==='show');break;
     case 'lose':reveal(g,p,option.slot);break;
     case 'keep':exchange(g,p,option.keep);break;
+    case 'offer':
+      g.examinedSlot=option.slot;
+      stage(g,'inspect',[player(g,g.current)]);
+      break;
+    case 'return':case 'replace':examine(g,option.type==='replace');break;
   }
 }
 function view(g,p){
@@ -1554,11 +1650,12 @@ function view(g,p){
   return {code:g.code,rev:g.rev,me:p.id,host:g.host,phase:g.phase,serial:g.serial||0,
     variants:{...g.variants},winner:g.winner,first:player(g,g.lastWinner)?.id||g.players[0]?.id,
     players:g.players.map(q=>({id:q.id,name:q.name,online:q.online,bot:q.bot,
-      ...(lobby?{}:{coins:q.coins,count:handSlots(q).length,shown:[...q.shown]})})),
-    ...lobby?{}:{current:g.current,round:g.round,stock:g.deck.length,treasury:treasury(g),
+      ...(lobby?{}:{coins:q.coins,count:handSlots(q).length,shown:[...q.shown],side:q.side})})),
+    ...lobby?{}:{current:g.current,round:g.round,stock:g.deck.length,treasury:treasury(g),reserve:g.reserve,
       pending:g.pending&&{...g.pending},dispute:g.dispute&&{...g.dispute},
       reason:g.loss?.reason,wait:[...g.wait],log:[...g.log],actions:options(g,p),
       hand:[...p.hand],pick:p.pick,
+      ...(g.phase==='inspect'&&g.current===p.id?{examined:player(g,g.pending.target).hand[g.examinedSlot]}:{}),
       pool:g.phase==='exchange'&&g.current===p.id?pool(g,p):undefined}};
 }
 // Bots reason from their own cards, revealed cards and the public claim only.
@@ -1566,7 +1663,7 @@ function plan(g,p){
   const list=options(g,p), find=(type)=>list.find(x=>x.type===type);
   let pick=choose(list);
   const chance=n=>randomInt(100)<n;
-  const value=r=>[6,4,5,2,4][r];
+  const value=r=>[6,4,5,2,4,3][r];
   if(g.phase==='turn'){
     const by=key=>list.filter(x=>x.key===key);
     const bestTarget=key=>by(key).sort((a,b)=>{
@@ -1574,10 +1671,14 @@ function plan(g,p){
       return threat(player(g,b.target))-threat(player(g,a.target));
     })[0];
     if(p.coins>=7)pick=bestTarget('coup');
-    else if(by('kill').length&&(has(p,1)||chance(18)))pick=bestTarget('kill');
+    else if(by('embezzle').length&&g.reserve>=2&&(!has(p,0)||chance(12)))pick=by('embezzle')[0];
+    else if(by('kill').length&&(has(p,1)||chance(treasury(g)?18:60)))pick=bestTarget('kill');
+    else if(by('convert').length&&chance(5))pick=by('convert')[0];
+    else if(by('convertOther').length&&chance(4))pick=bestTarget('convertOther');
+    else if(has(p,5)&&chance(15))pick=bestTarget('examine');
     else if(by('steal').length&&(has(p,2)||chance(13)))pick=bestTarget('steal');
     else if(has(p,0)||chance(42))pick=by('tax')[0];
-    else if(has(p,3)&&chance(25))pick=by('swap')[0];
+    else if(has(p,g.moves.swap.role)&&chance(25))pick=by('swap')[0];
     else pick=by(chance(36)?'aid':'income')[0];
   }else if(g.phase==='proof')pick=find('show')||find('concede');
   else if(g.phase==='block'){
@@ -1585,9 +1686,11 @@ function plan(g,p){
       (chance(g.pending.key==='kill'?52:13)?choose(list.slice(1)):find('pass'));
   }else if(g.phase.startsWith('challenge')){
     const {key,blockRole,target}=g.pending;
-    const r=blockRole??MOVES[key].role;
+    const r=blockRole??g.moves[key].role;
     const known=[...p.hand,...g.players.flatMap(q=>q.shown)].filter(x=>x===r).length;
-    pick=find(known>=3||chance(target===p.id&&key==='kill'&&!has(p,4)?29:9)?'challenge':'pass');
+    pick=find(known>=copiesFor(g.players.length)||chance(target===p.id&&key==='kill'&&!has(p,4)?29:9)?'challenge':'pass');
+  }else if(g.phase==='inspect'){
+    pick=find(value(view(g,p).examined)>=4?'replace':'return');
   }else if(g.phase==='loss')pick=list.sort((a,b)=>value(p.hand[a.slot])-value(p.hand[b.slot]))[0];
   else if(g.phase==='exchange'){
     const cards=pool(g,p),score=x=>[...new Set(x.keep.map(i=>cards[i]))].reduce((n,r)=>n+value(r),0);
@@ -1602,12 +1705,13 @@ modules["./rooms"] = function(require,module){
 'use strict';
 const {randomInt,randomUUID}=require('node:crypto');
 const QRCode=require('./vendor/QRCode');
+const {MAX_PLAYERS}=require('./public/data');
 const {start,reset,act,view,check,plan,needs,choose}=require('./game');
 const rooms=new Map();
-const botNames='赤狐 暗鸦 银蛇 黑桃 钟摆 雾灯 红隼 夜鹰'.split(' ');
+const botNames='赤狐 暗鸦 银蛇 黑桃 钟摆 雾灯 红隼 夜鹰 白鲸 黑猫 金雀 灰狼'.split(' ');
 function add(g,name,bot=false) {
   check(g.phase==='lobby','对局已开始，请等待下一局');
-  check(g.players.length<6,'房间已满');
+  check(g.players.length<MAX_PLAYERS,'房间已满');
   check(typeof name==='string' && name.trim() && [...name.trim()].length<=10 && !/[\p{Cc}\p{Cf}]/u.test(name),'昵称需为 1～10 个可见字符');
   check(!g.players.some(p=>p.name===name.trim()),'昵称已被使用，换一个试试');
   const p={name:name.trim(),id:randomUUID(),token:bot?null:randomUUID(),bot,online:true,seen:Date.now()};
@@ -1667,7 +1771,8 @@ function dispatch(a,port,ips) {
         } else {
           check(g.phase==='lobby');
           if(a.type==='variant') {
-            check(a.key==='draft'&&g.players.length===2&&typeof a.enabled==='boolean');
+            check(typeof a.enabled==='boolean'&&
+              (a.key==='inquisitor'||a.key==='factions'||a.key==='draft'&&g.players.length===2));
             g.variants[a.key]=a.enabled;
           }
           if(a.type==='bot') {

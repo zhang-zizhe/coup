@@ -10,7 +10,7 @@ window.CoupWeb=(()=>{
   const onlyLocal=location.protocol==='file:'||!!document.querySelector('meta[name="offline"]');
   const page=new URL(location.href);
   const invitePin=new URLSearchParams(page.hash.slice(1)).get('key');
-  const storageKey='coup.web.v1:'+page.pathname;
+  const storageKey='coup.web.v2:'+page.pathname;
   const read=()=>{try{return JSON.parse(sessionStorage.getItem(storageKey))}catch{return null}};
   const remove=()=>{try{sessionStorage.removeItem(storageKey)}catch{}};
   const saved=read();
@@ -64,7 +64,7 @@ window.CoupWeb=(()=>{
 
   function transport(s) {
     const d=s.data;
-    const base='coup-zz/v1/'+d.code;
+    const base='coup-zz/v2/'+d.code;
     const inbox=base+'/host', replies=base+'/guest/'+d.device;
     const client=s.client=window.mqtt.connect(lines[d.route][1],{
       clientId:'cp'+random().slice(0,18),protocolVersion:4,

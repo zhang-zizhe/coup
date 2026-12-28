@@ -123,7 +123,8 @@ test('Host journal restores exact game continuation and secret cards after rando
   let e=create();
   const first=e.run({type:'create',name:'A'});
   const code=first.state.code,token=first.token;
-  for(let i=0;i<5;i++)e.run({type:'bot',code,token});
+  for(let i=0;i<9;i++)e.run({type:'bot',code,token});
+  for(const key of ['inquisitor','factions'])e.run({type:'variant',key,enabled:true,code,token});
   e.run({type:'start',code,token});
   for(let step=0;step<60;step++) {
     const g=e.table();
@@ -138,4 +139,56 @@ test('Host journal restores exact game continuation and secret cards after rando
   assert.equal(back.state.serial,original.state.serial);
   assert.equal(back.state.phase,original.state.phase);
   assert.deepEqual(loaded.table().players.map(p=>p.hand),e.table().players.map(p=>p.hand));
+  assert.deepEqual(loaded.table().players.map(p=>p.side),e.table().players.map(p=>p.side));
+  assert.equal(back.state.reserve,original.state.reserve);
+  assert.equal(back.state.players.length,10);
+});
+
+test('Pages: a private examination survives reload and stays hidden from a third browser',async t=>{
+  const {browser,traffic,clients}=network(t);
+  let host=browser();
+  const first=await host.web.api({type:'create',name:'A'});
+  const {code}=first.state;
+  const join=async name=>{
+    const b=browser(host.web.invite());
+    const result=await b.web.api({type:'join',name,code});
+    assert.ok(result.token);
+    return b;
+  };
+  const examiner=await join('B'),target=await join('C');
+  const run=(type,args={})=>host.web.api({code,token:first.token,type,...args});
+  const readSeat=async b=>(await (b===host?run('poll'):b.web.api({type:'poll'}))).state;
+  async function answer(b,filter){
+    const s=await readSeat(b);
+    const index=s.actions.findIndex(a=>Object.entries(filter).every(([k,v])=>a[k]===v));
+    assert.ok(index>=0,s.phase);
+    const body={type:'answer',serial:s.serial,index};
+    const result=await (b===host?run('answer',body):b.web.api(body));
+    assert.ok(!result.error,result.error);
+    return result.state;
+  }
+  for(const key of ['inquisitor','factions'])await run('variant',{key,enabled:true});
+  await run('start');
+  await answer(host,{type:'side',side:0});
+  await answer(host,{key:'income'});
+  const id=(await readSeat(target)).me;
+  await answer(examiner,{key:'examine',target:id});
+  await answer(host,{type:'pass'});
+  await answer(target,{type:'pass'});
+  const before=await readSeat(target);
+  await answer(target,{type:'offer',slot:1});
+  assert.equal((await readSeat(examiner)).examined,before.hand[1]);
+  assert.equal((await readSeat(host)).examined,undefined);
+  [...clients][0].end();
+  host=browser(home,host.storage);
+  const restored=(await host.web.api({...host.web.resume,type:'poll'})).state;
+  assert.equal(restored.phase,'inspect');
+  assert.equal(restored.examined,undefined);
+  assert.equal((await readSeat(examiner)).examined,before.hand[1]);
+  await answer(examiner,{type:'return'});
+  const after=await readSeat(target);
+  assert.deepEqual(after.hand,before.hand);
+  assert.equal(after.current,id);
+  assert.ok(!JSON.stringify(traffic).includes('"examined"'));
+  await run('leave');
 });

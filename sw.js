@@ -1,7 +1,7 @@
 // Only cache the static game files. Never cache room parameters or MQTT data.
-const version='coup-static-1.0.0';
+const version='coup-static-1.1.0';
 const files=['./','./index.html','./public/style.css','./public/crest.svg','./public/data.js',
-  './public/art/city.webp','./public/art/title.woff','./public/art/deck.webp',
+  './public/art/city.webp','./public/art/title.woff','./public/art/deck.webp','./public/art/inquisitor.webp',
   './web/mqtt.min.js','./web/crypto.js','./web/engine.js','./web/online.js','./web/install.js','./public/app.js'];
 const urls=files.map(f=>new URL(f,self.registration.scope).href);
 async function refresh(cache,url) {

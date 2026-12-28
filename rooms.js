@@ -1,12 +1,13 @@
 'use strict';
 const {randomInt,randomUUID}=require('node:crypto');
 const QRCode=require('./vendor/QRCode');
+const {MAX_PLAYERS}=require('./public/data');
 const {start,reset,act,view,check,plan,needs,choose}=require('./game');
 const rooms=new Map();
-const botNames='赤狐 暗鸦 银蛇 黑桃 钟摆 雾灯 红隼 夜鹰'.split(' ');
+const botNames='赤狐 暗鸦 银蛇 黑桃 钟摆 雾灯 红隼 夜鹰 白鲸 黑猫 金雀 灰狼'.split(' ');
 function add(g,name,bot=false) {
   check(g.phase==='lobby','对局已开始，请等待下一局');
-  check(g.players.length<6,'房间已满');
+  check(g.players.length<MAX_PLAYERS,'房间已满');
   check(typeof name==='string' && name.trim() && [...name.trim()].length<=10 && !/[\p{Cc}\p{Cf}]/u.test(name),'昵称需为 1～10 个可见字符');
   check(!g.players.some(p=>p.name===name.trim()),'昵称已被使用，换一个试试');
   const p={name:name.trim(),id:randomUUID(),token:bot?null:randomUUID(),bot,online:true,seen:Date.now()};
@@ -66,7 +67,8 @@ function dispatch(a,port,ips) {
         } else {
           check(g.phase==='lobby');
           if(a.type==='variant') {
-            check(a.key==='draft'&&g.players.length===2&&typeof a.enabled==='boolean');
+            check(typeof a.enabled==='boolean'&&
+              (a.key==='inquisitor'||a.key==='factions'||a.key==='draft'&&g.players.length===2));
             g.variants[a.key]=a.enabled;
           }
           if(a.type==='bot') {

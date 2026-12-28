@@ -309,3 +309,81 @@ dialog::backdrop{background:#020d15bb;backdrop-filter:blur(6px)}
   .move{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){#lights{display:none}button{transition:none}}
+
+/* Optional roles and allegiances */
+.portrait.inquisitor{background-image:url(art/inquisitor.webp);background-size:cover;background-position:center 20%}
+.expansionTitle{margin-bottom:10px}
+.expansion{width:100%;text-align:left;justify-content:flex-start;gap:12px;margin:0 0 10px;padding:9px 13px;background:#071b27;border-color:var(--line)}
+.expansion[aria-checked=true]{border-color:#d2ad71;background:linear-gradient(100deg,#263942,#152e3d)}
+.expansion:disabled{opacity:1}
+.expansion small{display:block;font-size:13px;line-height:1.45}
+.expansion .portrait,.expansion svg{width:36px;height:44px;border-radius:4px}
+.expansion .switch{width:41px;height:24px;flex:none;margin-left:auto;border:1px solid #a3b8bf80;background:#1d343f;border-radius:24px;padding:3px}
+.switch:before{content:'';display:block;width:16px;height:16px;background:#a6b8bf;border-radius:50%}
+.expansion[aria-checked=true] .switch{border-color:var(--gold);background:#eeb870}
+.expansion[aria-checked=true] .switch:before{margin-left:auto;background:#3a2716}
+.expansion+.duel{margin-top:15px}
+.crowded .seat,.crowded .empty{padding:5px 9px;min-height:55px}
+.crowded .seat .portrait{width:32px;height:39px}
+.crowded .seat button{min-height:38px}
+.reserve{padding:9px 0;border-top:1px solid var(--line);margin-top:9px;color:var(--pale);font-size:14px}
+.reserve .coins{display:inline-flex;vertical-align:middle}
+.reserve+.players{margin-top:3px}
+.side{display:inline-flex;border-radius:4px;border:1px solid currentColor;padding:2px 5px;font-size:12px;white-space:nowrap;line-height:1.45;font-family:inherit}
+.side0{color:#ffd187;background:#59452b85;border-color:#d7a95b99}
+.side1{color:#8ee1ed;background:#15485999;border-color:#57b1c580}
+.influence{flex-wrap:wrap}
+.influence span.side{color:#ffd187}
+.influence span.side1{color:#8ee1ed}
+.inspection{margin:15px 0}
+.inspection .card{flex:none}
+.target{flex-wrap:wrap;overflow-wrap:anywhere}
+.politics .move:last-child,.moves .move:nth-child(5){grid-column:1/-1}
+.move .portrait.inquisitor{background-position:center 25%}
+.private .side{vertical-align:middle}
+.choice .answers>button{min-height:47px}
+@media(max-width:820px){
+ .expansion{padding:7px 10px}
+ .expansion small{font-size:12px}
+ .board .players:has(.side){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .board .players:has(.player:nth-child(7)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .players:has(.player:nth-child(7)) .player{padding:5px 6px}
+ .players:has(.player:nth-child(7)) .influence{margin-top:4px}
+ .players:has(.player:nth-child(7)) .influence small{display:none}
+ .influence .side{font-size:11px;padding:1px 3px}
+ .players:has(.player:nth-child(7)) .side{padding:0 2px}
+ .reserve small{font-size:12px}
+ .target{font-size:14px;padding:8px}
+}
+@media(max-width:370px){
+ .expansion{gap:7px}
+ .expansion small,.reserve small{font-size:11px}
+ .inspection .card{width:94px;height:154px}
+ .players:has(.player:nth-child(7)) .influence .side{font-size:10px}
+ .players:has(.player:nth-child(7)) .back{width:13px}
+ .players:has(.player:nth-child(7)) .back .emblem{width:12px}
+}
+
+.overview{display:none}
+.round b{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.round>div{display:flex;flex:none}
+@media(max-width:820px){
+  .board.focus .table{order:2}
+  .board.focus .ledger{order:3}
+  .overview{display:inline-flex}
+  .overviewTable{width:100%;margin:0}
+  .round .plain{font-size:14px;padding:5px 7px}
+  .board.focus:not(.picking) .private{order:0}
+  .focus .moves{gap:6px}
+  .focus .moves .move{min-height:52px;padding:4px 6px}
+  .focus .moves .move .portrait{width:32px;height:43px}
+  .focus .choice h4{margin:10px 0 5px}
+  .focus .choice .moves{margin-top:5px}
+}
+@media(max-width:370px){
+  body:not(.home) .logo b{display:none}
+  .guide,.logo span{white-space:nowrap}
+  .round b{font-size:14px}
+  .private h3{font-size:15px}
+  .private .side{font-size:11px}
+}

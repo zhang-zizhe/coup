@@ -13,7 +13,7 @@ test('iPhone chooses the local hotspot before cellular, with Wi-Fi and offline f
   execFileSync('python3',['-m','unittest','discover','-s','test','-p','hotspot_test.py'],{cwd:path.resolve(__dirname,'..')});
 });
 
-test('iPhone bundle: isolated host relay, LAN actions, reconnect, reset and 6 clients', {timeout:65000},async t=>{
+test('iPhone bundle: isolated host relay, LAN actions, reconnect, reset and 10 clients', {timeout:65000},async t=>{
   const tmp = mkdtempSync(path.join(tmpdir(),'coup-build-'));
   execFileSync('python3',[path.resolve(__dirname,'../iphone/build.py'), tmp]);
   const proc = spawn('python3',[path.join(tmp,'coup.py'),'--no-open']);
@@ -50,7 +50,7 @@ test('iPhone bundle: isolated host relay, LAN actions, reconnect, reset and 6 cl
   assert.equal((await post(guest,[],'/table/step',{'X-Table-Key':key})).status,403);
   assert.equal((await post(local,[],'/table/step')).status,403);
   assert.equal((await post(local,{},'/api',{'Origin':'https://example.org'})).status,403);
-  for(const file of ['app.js','style.css','data.js','art/deck.webp','art/title.woff','art/city.webp']) {
+  for(const file of ['app.js','style.css','data.js','art/deck.webp','art/inquisitor.webp','art/title.woff','art/city.webp']) {
     const r=await fetch(guest+'/'+file);
     assert.ok(r.ok,file);
     await r.arrayBuffer();
@@ -100,9 +100,15 @@ test('iPhone bundle: isolated host relay, LAN actions, reconnect, reset and 6 cl
   }
   assert.ok(winner);
   assert.equal((await play(0,'reset')).state.phase,'lobby');
-  for(let i=4;i<6;i++) await join(i);
+  for(let i=4;i<10;i++) await join(i);
   assert.ok((await request(guest,{type:'join',name:'超员',code})).error);
-  await play(0,'start');
+  for(const key of ['inquisitor','factions'])await play(0,'variant',{key,enabled:true});
+  const begin=(await play(0,'start')).state;
+  assert.equal(begin.phase,'allegiance');
+  const starter=clients.findIndex(c=>c.state.me===winner);
+  await play(starter,'answer',{serial:begin.serial,index:1});
   const seats=await Promise.all(clients.map((_,i)=>play(i)));
-  assert.ok(seats.every(r=>r.state.phase==='turn'&&r.state.players.length===6));
+  assert.ok(seats.every(r=>r.state.phase==='turn'&&r.state.players.length===10&&r.state.stock===5));
+  assert.ok(seats.every(r=>!r.state.hand.includes(3)&&r.state.variants.inquisitor&&r.state.variants.factions));
+  assert.equal(seats[0].state.players.filter(p=>p.side===1).length,5);
 });
