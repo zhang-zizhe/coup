@@ -2,7 +2,7 @@
 
 2–10 人的中文诈唬桌游。每位玩家用自己的手机查看暗牌，通过角色声明、质疑和反制争夺最后的影响力。支持真人、电脑、双人秘密选牌和两项独立扩展。
 
-[中文规则](RULES.md) · [iPhone 开房说明](IPHONE.md) · [电脑开房说明](LAN.md)
+[打开网页版](https://zhang-zizhe.github.io/coup/) · [下载 iPhone 开房包](https://raw.githubusercontent.com/zhang-zizhe/coup/main/downloads/coup.zip) · [中文规则](RULES.md) · [iPhone 开房说明](IPHONE.md) · [电脑开房说明](LAN.md)
 
 ![政变游戏首页](preview.webp)
 
