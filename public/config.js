@@ -37,6 +37,6 @@ const GAME={
     ]
   ],
   "crest": "<g transform=\"translate(115 4) scale(.91)\" fill=\"#f8d696\"><path d=\"m22 2 5 9-5 15-5-15zm-6 26L2 8l10 4 7 16zm12 0L42 8l-10 4-7 16zm-14 3h16l-8 5z\"/></g>",
-  "version": "2.0.2",
+  "version": "2.1.0",
   avatar:()=>portrait(0)
 };
